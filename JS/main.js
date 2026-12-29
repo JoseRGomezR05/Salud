@@ -3393,10 +3393,10 @@ if (pagina('consentimiento')) (function () {
         }
     }
 
-    // Desde los 14 años también firma el adolescente
+    // Desde los 14 años el adolescente puede firmar si quiere (no es obligatorio)
     function pintarOpinion() {
         const mostrar = tipo === 'menor' && elegido('consAsentimiento') === 'si' && edad() >= 14;
-        if (mostrar && !firmaMenor) firmaMenor = crearFirma($('consFirmaMenor'), 'Firma del adolescente (obligatoria desde los 14 años)');
+        if (mostrar && !firmaMenor) firmaMenor = crearFirma($('consFirmaMenor'), 'Firma del adolescente (opcional)');
         if (!mostrar) { $('consFirmaMenor').innerHTML = ''; firmaMenor = null; }
         $('consFirmaMenor').hidden = !mostrar;
     }
@@ -3443,7 +3443,6 @@ if (pagina('consentimiento')) (function () {
             if (quien === 'uno') lleno($('consMotivo'), 'Elige el motivo.');
             if (quien === 'representante') lleno($('consSoporte'));
             revisar($('consAsentimiento'), !elegido('consAsentimiento'), 'Elige una opción.');
-            if (firmaMenor) revisar(firmaMenor.lienzo, !firmaMenor.lista(), 'Falta la firma del adolescente.');
         }
         const marcar = id => revisar(casilla(id).closest('label'), !casilla(id).checked, 'Marca esta casilla para continuar.');
         documentos.forEach(d => {
@@ -3493,7 +3492,7 @@ if (pagina('consentimiento')) (function () {
                 paciente: { nombre: $('consNombre').value, tipoDocumento: $('consTipoDoc').value, documento: $('consDocumento').value, nacimiento: $('consNacimiento').value },
                 telefono: $('consTelefono').value, correo: $('consCorreo').value.trim(), profesional: $('consProfesional').value,
                 autoriza: elegido('consQuien'), motivo: $('consMotivo').value, soporte: $('consSoporte').value,
-                asentimiento: elegido('consAsentimiento'), firmaMenor: firmaMenor ? firmaMenor.imagen() : '',
+                asentimiento: elegido('consAsentimiento'), firmaMenor: firmaMenor && firmaMenor.lista() ? firmaMenor.imagen() : '',
                 firmantes: firmantes.map(f => ({
                     nombre: f.nombre ? f.nombre.value : '', parentesco: f.parentesco ? f.parentesco.value : '',
                     tipoDocumento: f.tipoDocumento ? f.tipoDocumento.value : '', documento: f.documento ? f.documento.value : '',

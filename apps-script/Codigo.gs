@@ -1900,10 +1900,10 @@ function revisarConsentimiento(d) {
     }
     if (!ASENTIMIENTOS[d.asentimiento]) return error('Indica la opinión del menor.');
     c.asentimiento = d.asentimiento;
+    // La firma del menor es opcional; la de los padres o el representante es obligatoria
     if (firmaValida(d.firmaMenor) && d.asentimiento === 'si') c.firmaMenor = d.firmaMenor;
-    if (c.edad >= 14 && d.asentimiento === 'si' && !c.firmaMenor) return error('Desde los 14 años también debe firmar el adolescente.');
     if (d.asentimiento === 'no') c.alertas.push('El menor NO está de acuerdo con la atención. Habla con él o ella y con su familia antes de empezar.');
-    if (c.edad >= 14 && d.asentimiento === 'no_comprende') c.alertas.push('Tiene 14 años o más y no firmó: registra en la historia clínica por qué no puede comprender.');
+    if (c.edad >= 14 && d.asentimiento === 'no_comprende') c.alertas.push('Tiene 14 años o más: registra en la historia clínica por qué no puede comprender.');
   }
   return { datos: c };
 }
