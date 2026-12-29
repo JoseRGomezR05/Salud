@@ -77,7 +77,7 @@ const HOJAS = {
   Excepciones: ['fecha', 'profesional', 'horas', 'motivo'],
   // Registro de consentimientos firmados (el PDF llega por correo)
   Consentimientos: ['numero', 'fecha', 'tipo', 'paciente', 'tipoDocumento', 'documento', 'nacimiento', 'telefono', 'correo',
-                    'profesional', 'autoriza', 'firmantes', 'virtual', 'alertas', 'version', 'huella', 'estado']
+                    'profesional', 'autoriza', 'firmantes', 'virtual', 'alertas', 'version', 'huella', 'estado', 'imagen']
 };
 
 // ------------------------------------------------------------
@@ -1414,7 +1414,7 @@ function probarIA() {
 // El texto que lee la persona y el del PDF salen de aquí, para que
 // siempre sean iguales. Si cambias el texto, cambia VERSION_CONSENTIMIENTO.
 // ------------------------------------------------------------
-const VERSION_CONSENTIMIENTO = '1.0 (diciembre de 2026)';
+const VERSION_CONSENTIMIENTO = '2.0 (diciembre de 2026)';
 
 // Correo al que llegan los PDF firmados. Vacío = el Gmail dueño del script.
 const CORREO_CONSENTIMIENTOS = 'rafa-0512@hotmail.com';
@@ -1446,52 +1446,12 @@ const MOTIVOS_UN_PADRE = {
 };
 
 const ASENTIMIENTOS = {
-  si: 'Se le explicó con palabras sencillas y está de acuerdo',
+  si: 'Recibió una explicación adecuada a su edad, pudo expresar su opinión y está de acuerdo',
   no_comprende: 'Por su edad o condición todavía no puede comprenderlo',
   no: 'Se le explicó y NO está de acuerdo'
 };
 
 const CONSENTIMIENTOS = {
-  menor: {
-    titulo: 'Consentimiento informado para la atención psicológica de un menor de edad',
-    secciones: [
-      { titulo: '1. En qué consiste la atención', parrafos: [
-        'La atención psicológica busca evaluar, comprender y mejorar el bienestar emocional, la conducta, el aprendizaje y las relaciones del niño, niña o adolescente. La realiza un profesional de la psicología.',
-        'Puede incluir entrevistas con el menor y con su familia, observación, juego, dibujo, pruebas psicológicas, técnicas de terapia (por ejemplo cognitivo-conductual o análisis de conducta aplicado, ABA), tareas para la casa y orientación a los padres. No incluye formular medicamentos.',
-        'El número de sesiones depende de cada caso. El profesional explicará los objetivos, el plan y los avances, y avisará si el plan cambia de forma importante.'
-      ] },
-      { titulo: '2. Beneficios, riesgos y alternativas', parrafos: [
-        'Beneficios esperados: mejor manejo de las emociones y la conducta, mejor comunicación en familia y herramientas para enfrentar dificultades. No se puede garantizar un resultado, porque depende de muchos factores, entre ellos la participación de la familia.',
-        'Riesgos posibles: hablar de temas difíciles puede producir tristeza, enojo, cansancio o ansiedad pasajera, y al comienzo algunas conductas pueden aumentar. Si esto ocurre, se debe informar al profesional.',
-        'Alternativas: consultar a otro profesional, acudir a la EPS, ser remitido a psiquiatría, pediatría u otra especialidad, o no iniciar el proceso. No recibir atención puede hacer que las dificultades continúen o aumenten.'
-      ] },
-      { titulo: '3. Quién autoriza', parrafos: [
-        'La patria potestad corresponde a ambos padres, por lo que lo indicado es que firmen los dos. Firma uno solo cuando el otro falta o se desconoce su paradero, o cuando un juez así lo decidió. Si no están los padres, firma el representante legal con el documento que lo acredita.',
-        'Quien firma declara que la información es verdadera y que tiene la facultad legal para autorizar. Si existe un desacuerdo entre los padres o una decisión de un juez, comisario o defensor de familia, debe informarlo antes de la primera sesión.'
-      ] },
-      { titulo: '4. La opinión del menor', parrafos: [
-        'El niño, niña o adolescente tiene derecho a recibir información clara para su edad, a opinar y a que su opinión se tenga en cuenta. Desde los 14 años, el adolescente también firma este documento, junto con sus padres.'
-      ] },
-      { titulo: '5. Confidencialidad y sus límites', parrafos: [
-        'Lo que se hable en consulta es confidencial y hace parte de la historia clínica. Los padres o representantes recibirán información sobre el proceso, los avances y las recomendaciones, y se respetará la intimidad del menor en los temas personales que no signifiquen un riesgo.',
-        'La confidencialidad tiene límites. El profesional debe informar a los padres o a las autoridades competentes cuando callar pueda causar un daño evidente al menor o a otra persona, por ejemplo riesgo de suicidio, maltrato, abuso o violencia, o cuando una autoridad lo solicite en los casos previstos por la ley.'
-      ] },
-      { titulo: '6. Compromisos de la familia', parrafos: [
-        'Asistir puntualmente, participar cuando se requiera, entregar información verdadera (diagnósticos, medicamentos, situaciones de riesgo) y recoger al menor a la hora acordada. La consulta no es un servicio de urgencias: ante una emergencia se debe llamar al 123, a la Línea 106 o a la Línea 192 opción 4, o ir a urgencias.'
-      ] },
-      { titulo: '7. Derecho a retirarse', parrafos: [
-        'Esta autorización es voluntaria. Puede hacer preguntas en cualquier momento y retirar el consentimiento cuando quiera, sin dar explicaciones, escribiendo al WhatsApp 300 480 4521 o a rafa-0512@hotmail.com. Retirarlo no borra la atención ya realizada.'
-      ] }
-    ],
-    leyes: [
-      'Constitución Política, artículo 44: los derechos de los niños prevalecen sobre los derechos de los demás.',
-      'Ley 1090 de 2006 (Código Deontológico del Psicólogo): artículo 2, numeral 5 (confidencialidad y sus límites); artículo 25 (entrega de información); artículo 36, literal i (no intervenir a menores sin el consentimiento del acudiente); artículo 52 (en menores de edad firma el representante legal).',
-      'Ley 1098 de 2006 (Código de la Infancia y la Adolescencia): artículo 9 (prevalencia de los derechos), artículo 14 (responsabilidad parental compartida del padre y la madre), artículo 27 (derecho a la salud) y artículo 33 (derecho a la intimidad).',
-      'Código Civil, artículo 288: la patria potestad corresponde conjuntamente a los padres; a falta de uno, la ejerce el otro.',
-      'Resolución 309 de 2025 del Ministerio de Salud: participación, asentimiento y consentimiento de niños, niñas y adolescentes.',
-      'Ley 1616 de 2013 (Salud Mental), artículo 6: derecho a la información, al consentimiento informado y a la confidencialidad.'
-    ]
-  },
   adulto: {
     titulo: 'Consentimiento informado para la atención psicológica de un adulto',
     secciones: [
@@ -1523,7 +1483,7 @@ const CONSENTIMIENTOS = {
   }
 };
 
-// Partes iguales para menores y adultos
+// Secciones que se agregan al final del texto de adultos
 const SECCIONES_COMUNES = [
   { titulo: 'Atención virtual (telemedicina)', parrafos: [
     'Si alguna sesión se hace por videollamada, funciona con internet y una cámara. Permite atenderse a distancia, pero puede fallar la conexión y no sirve para emergencias. Se debe usar un lugar privado y tranquilo. Aunque se toman medidas de seguridad, ningún medio digital elimina por completo el riesgo de que terceros accedan a la información. Si la llamada se corta, el profesional se comunicará por WhatsApp o teléfono. Las sesiones no se graban sin una autorización aparte.'
@@ -1541,37 +1501,295 @@ const LEYES_COMUNES = [
   'Ley 527 de 1999, artículo 7, y Decreto 2364 de 2012: validez de la firma electrónica.'
 ];
 
-const DECLARACIONES = {
-  info: 'Leí este documento (o me lo leyeron), lo entendí y pude hacer preguntas o sé a dónde escribir para hacerlas.',
-  atencion: {
-    menor: 'Autorizo de forma libre y voluntaria la atención psicológica del menor de edad, y declaro que tengo la facultad legal para hacerlo.',
-    adulto: 'Acepto de forma libre y voluntaria recibir atención psicológica.'
-  },
-  datos: {
-    menor: 'Autorizo el tratamiento de mis datos personales y los del menor de edad, incluidos sus datos de salud, para los fines explicados.',
-    adulto: 'Autorizo el tratamiento de mis datos personales, incluidos mis datos de salud, para los fines explicados.'
-  },
-  firma: 'Acepto firmar electrónicamente. La firma que hago en esta pantalla tiene el mismo valor que mi firma en papel.',
-  virtual: 'Acepto que las sesiones también puedan hacerse por videollamada. (Opcional)'
+// Quién responde por los datos personales. Las líneas vacías no se muestran.
+// Son públicas: aparecen en la página y en el PDF.
+const RESPONSABLE_DATOS = {
+  nombre: 'José Rafael Gómez Robles - Bienestar Emocional',
+  documento: '',    // NIT o documento de identificación
+  domicilio: '',    // dirección
+  politica: ''      // enlace a la política de tratamiento de datos
 };
 
-function textoConsentimiento(tipo) {
-  const base = CONSENTIMIENTOS[tipo];
-  const n = base.secciones.length;
-  return {
-    titulo: base.titulo,
-    secciones: base.secciones.concat(SECCIONES_COMUNES.map((s, i) => ({ titulo: (n + i + 1) + '. ' + s.titulo, parrafos: s.parrafos }))),
-    leyes: base.leyes.concat(LEYES_COMUNES),
-    declaraciones: {
-      info: DECLARACIONES.info, atencion: DECLARACIONES.atencion[tipo], datos: DECLARACIONES.datos[tipo],
-      firma: DECLARACIONES.firma, virtual: DECLARACIONES.virtual
+// Los párrafos pueden ser texto, { subtitulo: 'subtítulo' } o { lista: [...] }.
+// Cada casilla sale en la página y, como SÍ o NO, en el PDF.
+const DOCUMENTOS_MENOR = [
+  {
+    id: 'atencion',
+    corto: '1. Consentimiento para la atención psicológica',
+    archivo: '1. Consentimiento de atención',
+    titulo: 'Consentimiento informado para la prestación de servicios de psicología infantil y adolescente',
+    secciones: [
+      { titulo: '1. Objeto de la atención', parrafos: [
+        'La atención psicológica tiene como finalidad evaluar, comprender, prevenir e intervenir en las dificultades relacionadas con el bienestar emocional, cognitivo, conductual, comunicativo y social del niño, niña o adolescente.',
+        'El proceso será desarrollado por un profesional de psicología y podrá incluir entrevistas, observación clínica, actividades terapéuticas, juego, dibujo, aplicación de instrumentos de evaluación, técnicas cognitivo-conductuales, análisis conductual aplicado (ABA), orientación familiar y seguimiento de objetivos terapéuticos.',
+        'La atención psicológica no incluye la prescripción de medicamentos.'
+      ] },
+      { titulo: '2. Beneficios, riesgos y alternativas', parrafos: [
+        'Entre los beneficios esperados se encuentran el fortalecimiento de habilidades emocionales, cognitivas, comunicativas, sociales y conductuales, así como el desarrollo de herramientas para afrontar dificultades.',
+        'No se garantiza un resultado específico, dado que la evolución depende de las características individuales del menor, la naturaleza de sus necesidades y la continuidad del proceso.',
+        'Durante la intervención pueden presentarse emociones como tristeza, frustración, ansiedad, enojo o cansancio al abordar situaciones difíciles. Estas manifestaciones deberán comunicarse al profesional tratante.',
+        'La familia podrá optar por no iniciar el proceso, solicitar una segunda opinión o acudir a otros profesionales o servicios de salud.'
+      ] },
+      { titulo: '3. Autorización del representante legal', parrafos: [
+        'La autorización deberá ser otorgada por quien tenga la representación legal y facultad para tomar decisiones relacionadas con la atención del menor.',
+        'Cuando ambos padres ejerzan conjuntamente la patria potestad, se procurará contar con la autorización de ambos, atendiendo las circunstancias particulares y las disposiciones legales aplicables.',
+        'Quien suscribe declara que cuenta con facultades para autorizar la atención y que la información suministrada es verdadera. También se compromete a informar sobre cualquier restricción judicial, administrativa o desacuerdo que pueda afectar la autorización.'
+      ] },
+      { titulo: '4. Participación del menor', parrafos: [
+        'El niño, niña o adolescente recibirá información comprensible y apropiada para su edad y desarrollo. Su opinión, inquietudes y disposición frente al proceso serán escuchadas y valoradas de acuerdo con su madurez y capacidad de comprensión.',
+        'Se procurará obtener su asentimiento para las actividades terapéuticas, respetando su dignidad, autonomía progresiva e interés superior.'
+      ] },
+      { titulo: '5. Confidencialidad', parrafos: [
+        'La información obtenida durante la atención será protegida bajo los principios de confidencialidad, privacidad y secreto profesional, y los registros correspondientes formarán parte de la historia clínica.',
+        'Los padres o representantes recibirán información pertinente sobre los objetivos, avances y recomendaciones del proceso, respetando la intimidad del menor.',
+        'La confidencialidad podrá tener límites cuando exista riesgo significativo para el menor o terceros, sospecha de maltrato, abuso, violencia o vulneración de derechos, o requerimiento de autoridad competente, conforme a la legislación vigente.'
+      ] },
+      { titulo: '6. Compromisos de la familia', parrafos: [
+        'El representante legal se compromete a:',
+        { lista: [
+          'Proporcionar información veraz y actualizada sobre los antecedentes médicos, psicológicos, familiares y del desarrollo.',
+          'Informar sobre diagnósticos, medicamentos, tratamientos y situaciones de riesgo.',
+          'Garantizar la asistencia puntual a las sesiones.',
+          'Participar en las orientaciones familiares cuando sea necesario.',
+          'Respetar los horarios acordados y garantizar la entrega y recogida del menor.'
+        ] },
+        'La atención programada no constituye un servicio de urgencias. Ante una emergencia, se deberá acudir a un servicio de urgencias o comunicarse con la línea 123.'
+      ] },
+      { titulo: '7. Voluntariedad y retiro del consentimiento', parrafos: [
+        'La autorización es libre y voluntaria. El representante legal podrá formular preguntas y retirar el consentimiento en cualquier momento, comunicándolo por los canales institucionales.',
+        'WhatsApp: 300 480 4521 · Correo: rafa-0512@hotmail.com',
+        'El retiro no elimina las actuaciones realizadas ni las obligaciones legales de conservación de la historia clínica.'
+      ] },
+      { titulo: '8. Modalidad virtual', parrafos: [
+        'Cuando la atención se realice mediante videollamada, el representante legal reconoce que se requiere conexión a internet y un espacio privado y adecuado.',
+        'Se informa que pueden presentarse fallas técnicas y riesgos propios de los medios digitales. Si se interrumpe la comunicación, el profesional podrá contactar a la familia mediante teléfono o WhatsApp.',
+        'Las sesiones no serán grabadas sin una autorización independiente y específica.'
+      ] },
+      { titulo: '9. Pagos, cancelaciones y reprogramaciones', parrafos: [
+        { lista: [
+          'El pago deberá realizarse antes de la sesión, conforme a las condiciones informadas.',
+          'La reserva podrá cancelarse si el pago no se confirma con al menos doce (12) horas de anticipación.',
+          'Las cancelaciones o reprogramaciones informadas con doce (12) horas o más de anticipación no tendrán costo.',
+          'Las cancelaciones realizadas con menos de doce (12) horas de anticipación o las inasistencias injustificadas podrán generar un cargo de hasta el 50 % del valor de la sesión, siempre que haya sido informado y aceptado previamente.',
+          'Las situaciones de fuerza mayor o debidamente justificadas serán evaluadas para determinar la reprogramación o devolución correspondiente.',
+          'Si la cancelación es responsabilidad del prestador, se ofrecerá reprogramación sin costo o devolución del valor pagado.'
+        ] }
+      ] },
+      { titulo: '10. Declaración de aceptación', parrafos: [
+        'Declaro que he leído y comprendido el presente documento, que tuve la oportunidad de realizar preguntas y recibir aclaraciones, y que conozco los objetivos, beneficios, posibles riesgos y condiciones de la atención psicológica.',
+        'En consecuencia, autorizo libre y voluntariamente la prestación del servicio psicológico al menor bajo mi representación legal.'
+      ] }
+    ],
+    leyes: [
+      'Constitución Política, artículo 44: los derechos de los niños prevalecen sobre los derechos de los demás.',
+      'Ley 1090 de 2006 (Código Deontológico del Psicólogo): artículo 2, numeral 5 (confidencialidad y sus límites); artículo 25 (entrega de información); artículo 36, literal i (no intervenir a menores sin el consentimiento del acudiente); artículo 52 (en menores de edad firma el representante legal).',
+      'Ley 1098 de 2006 (Código de la Infancia y la Adolescencia): artículo 9 (prevalencia de los derechos), artículo 14 (responsabilidad parental compartida del padre y la madre), artículo 27 (derecho a la salud) y artículo 33 (derecho a la intimidad).',
+      'Código Civil, artículo 288: la patria potestad corresponde conjuntamente a los padres; a falta de uno, la ejerce el otro.',
+      'Resolución 309 de 2025 del Ministerio de Salud: participación, asentimiento y consentimiento de niños, niñas y adolescentes.',
+      'Ley 1616 de 2013 (Salud Mental), artículo 6: derecho a la información, al consentimiento informado y a la confidencialidad.',
+      'Resolución 1644 de 2026 del Ministerio de Salud, artículos 7 y 27: consentimiento en telemedicina y validez de la firma electrónica.',
+      'Ley 527 de 1999, artículo 7, y Decreto 2364 de 2012: validez de la firma electrónica.'
+    ],
+    casillas: [
+      { id: 'atencion', obligatoria: true, texto: 'He leído y acepto el consentimiento informado para la atención psicológica.' },
+      { id: 'virtual', texto: 'Acepto que las sesiones también puedan hacerse por videollamada.' }
+    ]
+  },
+  {
+    id: 'datos',
+    corto: '2. Autorización de datos personales y sensibles',
+    archivo: '2. Autorización de datos personales',
+    titulo: 'Autorización para el tratamiento de datos personales y datos sensibles',
+    secciones: [
+      { titulo: '', parrafos: [
+        'En cumplimiento de la Ley 1581 de 2012, el Decreto 1377 de 2013 y demás disposiciones aplicables en materia de protección de datos personales, se informa al titular y a su representante legal sobre el tratamiento de la información personal suministrada durante la prestación de los servicios psicológicos.'
+      ] },
+      { titulo: '1. Identificación del responsable del tratamiento', parrafos: [
+        { lista: [
+          'Nombre o razón social: ' + RESPONSABLE_DATOS.nombre,
+          RESPONSABLE_DATOS.documento && 'NIT o documento de identificación: ' + RESPONSABLE_DATOS.documento,
+          RESPONSABLE_DATOS.domicilio && 'Domicilio: ' + RESPONSABLE_DATOS.domicilio,
+          'Correo electrónico: rafa-0512@hotmail.com',
+          'WhatsApp: 300 480 4521'
+        ].filter(Boolean) }
+      ] },
+      { titulo: '2. Finalidades del tratamiento', parrafos: [
+        'Los datos personales del usuario y de su representante legal podrán ser recolectados, almacenados, organizados, utilizados, actualizados y conservados para las siguientes finalidades:',
+        { lista: [
+          'Gestionar la inscripción y prestación de los servicios psicológicos.',
+          'Elaborar, actualizar y custodiar la historia clínica.',
+          'Registrar antecedentes personales, familiares, médicos y psicológicos.',
+          'Realizar evaluaciones, seguimientos y procesos de intervención.',
+          'Gestionar citas, reprogramaciones y comunicaciones relacionadas con el servicio.',
+          'Elaborar informes psicológicos, conceptos y documentos derivados de la atención.',
+          'Garantizar la continuidad del proceso terapéutico.',
+          'Cumplir obligaciones legales, administrativas, profesionales y sanitarias.',
+          'Atender solicitudes de autoridades competentes cuando exista fundamento legal.'
+        ] }
+      ] },
+      { titulo: '3. Tratamiento de datos sensibles', parrafos: [
+        'Se informa que, debido a la naturaleza de los servicios psicológicos, podrán recolectarse y tratarse datos sensibles relacionados con la salud física y mental del menor, antecedentes clínicos, diagnósticos, evaluaciones psicológicas, información sobre el desarrollo, comportamiento y entorno familiar.',
+        'El suministro de datos sensibles es facultativo en los términos de la ley. Sin embargo, determinada información clínica puede ser necesaria para realizar una atención segura, pertinente y adecuada.',
+        'El tratamiento de esta información se realizará bajo medidas de confidencialidad, seguridad y acceso restringido, respetando los derechos fundamentales del menor.'
+      ] },
+      { titulo: '4. Tratamiento de datos de niños, niñas y adolescentes', parrafos: [
+        'El tratamiento de los datos personales del menor se realizará respetando su interés superior, sus derechos fundamentales y su derecho a ser escuchado, de acuerdo con su madurez, autonomía y capacidad de comprensión.',
+        'La autorización será otorgada por su representante legal, sin desconocer el derecho del menor a participar y expresar su opinión.'
+      ] },
+      { titulo: '5. Derechos del titular', parrafos: [
+        'El titular de los datos personales o su representante legal, según corresponda, podrá:',
+        { lista: [
+          'Conocer, actualizar y rectificar sus datos personales.',
+          'Solicitar prueba de la autorización otorgada.',
+          'Conocer las finalidades y el uso dado a la información.',
+          'Presentar consultas y reclamos relacionados con el tratamiento de sus datos.',
+          'Solicitar la revocatoria de la autorización o supresión de información cuando legalmente proceda.',
+          'Acceder gratuitamente a sus datos personales en los términos establecidos por la ley.'
+        ] },
+        'La revocatoria o supresión no procederá cuando exista un deber legal o contractual de conservar la información, como ocurre con los documentos que integran la historia clínica.'
+      ] },
+      { titulo: '6. Seguridad y confidencialidad de la información', parrafos: [
+        'El responsable adoptará medidas administrativas, técnicas y humanas razonables para proteger la información contra pérdida, adulteración, consulta, uso o acceso no autorizado.',
+        'La información no será divulgada a terceros, salvo autorización válida, necesidad legal, obligación normativa o las demás excepciones previstas en la legislación colombiana.',
+        'Los datos podrán ser tratados por proveedores tecnológicos que participen en la operación de los servicios, bajo las condiciones legales y contractuales correspondientes y con las medidas de protección aplicables.'
+      ] },
+      { titulo: '7. Conservación de la información', parrafos: [
+        'La información será conservada durante el tiempo necesario para cumplir las finalidades autorizadas y los términos legales aplicables.',
+        'La historia clínica se conservará por el término mínimo establecido en la normativa sanitaria, actualmente de quince (15) años contados desde la última atención, sin perjuicio de disposiciones especiales.'
+      ] },
+      { titulo: '8. Consultas y reclamos', parrafos: [
+        'Para ejercer los derechos relacionados con el tratamiento de datos personales, presentar consultas, reclamos o solicitar información sobre las políticas de privacidad, podrá comunicarse mediante:',
+        { lista: [
+          'Correo electrónico: rafa-0512@hotmail.com',
+          'WhatsApp: 300 480 4521',
+          RESPONSABLE_DATOS.politica && 'Política de tratamiento de datos personales: ' + RESPONSABLE_DATOS.politica
+        ].filter(Boolean) }
+      ] },
+      { titulo: '9. Autorización expresa', parrafos: [
+        'Como representante legal del menor, declaro que fui informado sobre las finalidades del tratamiento, el carácter sensible de parte de la información y los derechos que me asisten.',
+        'Por medio de la presente autorización, manifiesto de manera libre, previa, expresa e informada mi voluntad de autorizar el tratamiento de los datos personales del menor y de los míos, cuando corresponda, para las finalidades descritas en este documento.'
+      ] }
+    ],
+    leyes: [
+      'Ley 1581 de 2012, artículos 5 a 9: datos sensibles, datos de niños, niñas y adolescentes, derechos del titular y autorización.',
+      'Decreto 1377 de 2013, artículos 6 y 12 (compilados en el Decreto 1074 de 2015): autorización de datos sensibles y requisitos para los datos de menores de edad.',
+      'Ley 1098 de 2006, artículo 33: derecho a la intimidad de los niños, niñas y adolescentes.',
+      'Resolución 839 de 2017 del Ministerio de Salud: conservación de la historia clínica.'
+    ],
+    casillas: [
+      { id: 'datos', obligatoria: true, texto: 'Autorizo expresamente el tratamiento de los datos personales del menor para las finalidades descritas.' },
+      { id: 'sensibles', obligatoria: true, texto: 'Autorizo expresamente el tratamiento de datos sensibles relacionados con su salud y atención psicológica, en los términos informados.' },
+      { id: 'derechos', obligatoria: true, texto: RESPONSABLE_DATOS.politica
+        ? 'Declaro que conozco mis derechos y la política de tratamiento de datos personales.'
+        : 'Declaro que conozco mis derechos y las condiciones de tratamiento de datos personales explicadas en este documento.' }
+    ]
+  },
+  {
+    id: 'imagen',
+    corto: '3. Autorización de fotos, videos y grabaciones (opcional)',
+    archivo: '3. Autorización de fotos y videos',
+    titulo: 'Autorización para la captura y utilización de fotografías, videos y grabaciones',
+    secciones: [
+      { titulo: '', parrafos: [
+        'El presente documento tiene como finalidad solicitar autorización expresa al padre, madre o representante legal para la captura, almacenamiento y eventual utilización de fotografías, videos o grabaciones de audio en el contexto de los servicios psicológicos prestados al niño, niña o adolescente.',
+        'La autorización es voluntaria, independiente del consentimiento informado para la atención psicológica y no constituye un requisito para recibir los servicios.'
+      ] },
+      { titulo: '1. Finalidades de la captura de material audiovisual', parrafos: [
+        'Las fotografías, videos o grabaciones podrán tener las siguientes finalidades, únicamente cuando se otorgue la autorización correspondiente:',
+        { subtitulo: 'A. Seguimiento y documentación clínica' },
+        'Capturar fotografías, videos o audios relacionados con actividades terapéuticas, cuando el profesional considere que son necesarios para documentar aspectos específicos de la intervención, observar avances o realizar seguimiento clínico.',
+        'Este material tendrá carácter confidencial, será protegido bajo las mismas condiciones de seguridad de la información clínica y tendrá acceso restringido al personal autorizado.',
+        'Cuando corresponda, el material se incorporará a la historia clínica o a los registros asistenciales pertinentes.',
+        { subtitulo: 'B. Uso académico y educativo' },
+        'Utilizar material audiovisual con fines de formación, capacitación o exposición académica, siempre que exista autorización específica y se adopten medidas para evitar la identificación del menor.',
+        'Cuando el material permita identificar al menor, se requerirá una autorización expresa que describa el uso concreto y sus destinatarios.',
+        { subtitulo: 'C. Uso institucional, publicitario y redes sociales' },
+        'Utilizar fotografías, videos o grabaciones en publicaciones institucionales, material publicitario, página web, redes sociales, campañas informativas o piezas de divulgación de Bienestar Emocional.',
+        'Esta autorización es completamente opcional y deberá otorgarse de manera independiente. No se publicará material que permita identificar al menor sin autorización específica.'
+      ] },
+      { titulo: '2. Protección de la imagen y privacidad del menor', parrafos: [
+        'El responsable se compromete a:',
+        { lista: [
+          'Respetar la dignidad, intimidad, identidad y derechos del menor.',
+          'No utilizar imágenes que puedan generar burlas, discriminación, estigmatización o afectación emocional.',
+          'No divulgar información clínica, diagnósticos o antecedentes personales junto con imágenes sin autorización específica y fundamento legal.',
+          'No comercializar ni transferir el material audiovisual para finalidades diferentes de las expresamente autorizadas.',
+          'Adoptar medidas razonables de seguridad para evitar el acceso o divulgación no autorizados.',
+          'Evitar la publicación de información que permita identificar al menor cuando no exista autorización específica para ello.'
+        ] }
+      ] },
+      { titulo: '3. Carácter voluntario y revocatoria', parrafos: [
+        'La autorización es voluntaria y puede limitarse a una o varias de las finalidades descritas.',
+        'El representante legal podrá retirar la autorización para usos futuros en cualquier momento, mediante solicitud dirigida a:',
+        'WhatsApp: 300 480 4521 · Correo electrónico: rafa-0512@hotmail.com',
+        'El retiro de la autorización impedirá nuevos usos del material para las finalidades revocadas, sin perjuicio de las obligaciones legales de conservación de registros clínicos que ya formen parte de la historia clínica.',
+        'Cuando el material haya sido publicado legítimamente, se adoptarán las medidas razonables para retirar las publicaciones bajo control del responsable. No se garantiza la eliminación de copias que hayan sido compartidas o almacenadas previamente por terceros.'
+      ] },
+      { titulo: '4. Autorizaciones específicas', parrafos: [
+        'El representante legal marca únicamente las opciones que autoriza. Aparecen al final de este documento.'
+      ] },
+      { titulo: '5. Declaración del representante legal', parrafos: [
+        'Declaro que he recibido información clara sobre las finalidades y condiciones de captura, almacenamiento y utilización del material audiovisual.',
+        'Entiendo que puedo aceptar o rechazar cada autorización de manera independiente y que la negativa a autorizar fotografías, videos o grabaciones no afectará la prestación de los servicios psicológicos.',
+        'Asimismo, declaro que actúo en calidad de representante legal del menor y que otorgo las autorizaciones seleccionadas de manera libre, expresa e informada, teniendo en cuenta su interés superior, privacidad y derecho a ser escuchado.'
+      ] }
+    ],
+    leyes: [
+      'Constitución Política, artículo 15 (derecho a la intimidad) y artículo 44 (prevalencia de los derechos de los niños).',
+      'Ley 1098 de 2006, artículo 33: derecho a la intimidad y protección de la dignidad de los niños, niñas y adolescentes.',
+      'Ley 1581 de 2012, artículo 7, y Decreto 1377 de 2013, artículo 12 (compilado en el Decreto 1074 de 2015): datos de menores de edad, interés superior y derecho a ser escuchado.',
+      'Ley 1090 de 2006, artículo 29: los casos expuestos con fines didácticos no deben permitir identificar a la persona, salvo consentimiento previo y explícito.'
+    ],
+    casillas: [
+      { id: 'img_foto', opcion: true, grupo: 'A. Seguimiento y documentación clínica', resumen: 'fotos (clínico)', texto: 'AUTORIZO la captura y utilización de fotografías del menor para seguimiento y documentación clínica, cuando resulte pertinente para su atención.' },
+      { id: 'img_video', opcion: true, grupo: 'A. Seguimiento y documentación clínica', resumen: 'videos (clínico)', texto: 'AUTORIZO la captura y utilización de videos del menor para seguimiento y documentación clínica, cuando resulte pertinente para su atención.' },
+      { id: 'img_audio', opcion: true, grupo: 'A. Seguimiento y documentación clínica', resumen: 'audios (clínico)', texto: 'AUTORIZO la captura y utilización de grabaciones de audio del menor para seguimiento y documentación clínica, cuando resulte pertinente para su atención.' },
+      { id: 'img_anonimo', opcion: true, grupo: 'B. Uso académico y educativo', resumen: 'académico anónimo', texto: 'AUTORIZO el uso de material audiovisual anonimizado del menor para actividades académicas, educativas y de capacitación profesional.' },
+      { id: 'img_identificable', opcion: true, grupo: 'B. Uso académico y educativo', resumen: 'académico IDENTIFICABLE', campos: ['actividades'], texto: 'AUTORIZO el uso de material audiovisual identificable del menor exclusivamente para las actividades académicas previamente informadas que escribo aquí.' },
+      { id: 'img_red_foto', opcion: true, grupo: 'C. Uso institucional, publicitario y redes sociales', resumen: 'fotos en redes', campos: ['canales', 'finalidad'], texto: 'AUTORIZO el uso de fotografías del menor en publicaciones institucionales y redes sociales.' },
+      { id: 'img_red_video', opcion: true, grupo: 'C. Uso institucional, publicitario y redes sociales', resumen: 'videos en redes', campos: ['canales', 'finalidad'], texto: 'AUTORIZO el uso de videos del menor en publicaciones institucionales y redes sociales.' },
+      { id: 'img_red_audio', opcion: true, grupo: 'C. Uso institucional, publicitario y redes sociales', resumen: 'audios en redes', campos: ['canales', 'finalidad'], texto: 'AUTORIZO el uso de grabaciones de audio del menor en publicaciones institucionales y redes sociales.' },
+      { id: 'img_declara', obligatoria: true, texto: 'Declaro que he leído y comprendido este documento y que las opciones seleccionadas corresponden a mi voluntad.' }
+    ],
+    campos: {
+      actividades: 'Actividades académicas informadas',
+      canales: 'Canales o medios autorizados',
+      finalidad: 'Finalidad específica de publicación'
     }
-  };
+  }
+];
+
+const CASILLA_FIRMA = 'Acepto firmar electrónicamente. La firma que hago en esta pantalla tiene el mismo valor que mi firma en papel.';
+
+// Documentos que se firman: tres separados para menores, uno para adultos
+function documentosDe(tipo) {
+  if (tipo === 'menor') return DOCUMENTOS_MENOR;
+  const base = CONSENTIMIENTOS.adulto;
+  const n = base.secciones.length;
+  return [{
+    id: 'adulto',
+    corto: base.titulo,
+    archivo: 'Consentimiento',
+    titulo: base.titulo,
+    secciones: base.secciones
+      .concat(SECCIONES_COMUNES.map((s, i) => ({ titulo: (n + i + 1) + '. ' + s.titulo, parrafos: s.parrafos })))
+      .concat([{ titulo: 'Pagos y cancelaciones', parrafos: [{ lista: POLITICAS }] }]),
+    leyes: base.leyes.concat(LEYES_COMUNES),
+    casillas: [
+      { id: 'info', obligatoria: true, texto: 'Leí este documento (o me lo leyeron), lo entendí y pude hacer preguntas o sé a dónde escribir para hacerlas.' },
+      { id: 'atencion', obligatoria: true, texto: 'Acepto de forma libre y voluntaria recibir atención psicológica.' },
+      { id: 'datos', obligatoria: true, texto: 'Autorizo el tratamiento de mis datos personales, incluidos mis datos de salud, para los fines explicados.' },
+      { id: 'virtual', texto: 'Acepto que las sesiones también puedan hacerse por videollamada.' }
+    ]
+  }];
 }
 
-function textosConsentimiento() {
-  return { ok: true, version: VERSION_CONSENTIMIENTO, documentos: TIPOS_DOCUMENTO, motivos: MOTIVOS_UN_PADRE,
-           asentimientos: ASENTIMIENTOS, textos: { menor: textoConsentimiento('menor'), adulto: textoConsentimiento('adulto') } };
+function textosConsentimiento(d) {
+  // Una página guardada en el navegador con el formato anterior recibe un aviso en vez de fallar
+  if (!d || d.formato !== 2) return { ok: false, error: 'Recarga la página.' };
+  return { ok: true, version: VERSION_CONSENTIMIENTO, tiposDocumento: TIPOS_DOCUMENTO, motivos: MOTIVOS_UN_PADRE,
+           asentimientos: ASENTIMIENTOS, firma: CASILLA_FIRMA,
+           documentos: { menor: documentosDe('menor'), adulto: documentosDe('adulto') } };
 }
 
 function normalizarDocumento(valor) {
@@ -1618,6 +1836,7 @@ function revisarConsentimiento(d) {
     autoriza: tipo === 'adulto' ? 'paciente' : texto(d.autoriza, 20),
     motivo: '', soporte: '', asentimiento: '', firmaMenor: '',
     virtual: a.virtual === true,
+    acepta: {}, campos: {}, imagen: '',
     dispositivo: texto(d.dispositivo, 300),
     alertas: []
   };
@@ -1632,7 +1851,25 @@ function revisarConsentimiento(d) {
   if (!c.profesional) return error('Elige el profesional.');
   if (c.telefono.replace(/\D/g, '').length < 7) return error('Escribe un teléfono válido.');
   if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(c.correo)) return error('Escribe un correo válido.');
-  if (!(a.info === true && a.atencion === true && a.datos === true && a.firma === true)) return error('Faltan casillas por aceptar.');
+
+  const casillas = [].concat.apply([], documentosDe(tipo).map(x => x.casillas));
+  if (a.firma !== true || casillas.some(x => x.obligatoria && a[x.id] !== true)) return error('Faltan casillas por aceptar.');
+  casillas.forEach(x => { c.acepta[x.id] = a[x.id] === true; });
+  if (tipo === 'menor') {
+    // Fotos y videos: hay que responder, pero se puede decir que no a todo
+    const opciones = casillas.filter(x => x.opcion);
+    if (d.imagen !== 'algunas' && d.imagen !== 'ninguna') return error('Indica si autorizas fotos, videos o grabaciones.');
+    if (d.imagen === 'ninguna') opciones.forEach(x => { c.acepta[x.id] = false; });
+    const elegidas = opciones.filter(x => c.acepta[x.id]);
+    if (d.imagen === 'algunas' && !elegidas.length) return error('Marca qué autorizas de fotos, videos o grabaciones.');
+    for (const x of elegidas) {
+      for (const k of x.campos || []) {
+        c.campos[k] = texto((d.campos || {})[k], 300);
+        if (!c.campos[k]) return error('Completa los datos de la autorización de fotos y videos.');
+      }
+    }
+    c.imagen = elegidas.map(x => x.resumen).join(', ') || 'NO autoriza';
+  }
 
   const esperados = tipo === 'menor' && c.autoriza === 'ambos' ? 2 : 1;
   if (tipo === 'menor' && ['ambos', 'uno', 'representante'].indexOf(c.autoriza) === -1) return error('Indica quién autoriza la atención.');
@@ -1680,12 +1917,13 @@ function enviarConsentimiento(d) {
     hoja('Consentimientos');   // si falta la hoja, avisa antes de enviar nada
     c.numero = 'C-' + ('00000' + (leer('Consentimientos').length + 1)).slice(-5);
     c.fecha = ahora();
-    const pdf = pdfConsentimiento(c, true);
-    const huella = sha256(pdf.getBytes());
+    const documentos = documentosDe(c.tipo);
+    const pdfs = documentos.map(x => pdfConsentimiento(c, x, true));
+    const huella = pdfs.map(x => sha256(x.getBytes())).join(' ');
 
     // El correo al profesional es la copia que se conserva: si falla, no se da por firmado
     try {
-      correoConsentimiento(c, pdf, huella);
+      correoConsentimiento(c, pdfs, huella);
     } catch (err) {
       console.log('Consentimiento sin enviar: ' + err);
       return { ok: false, error: 'No se pudo enviar el correo con el consentimiento. No cierres la página e intenta de nuevo en unos minutos.' };
@@ -1695,14 +1933,17 @@ function enviarConsentimiento(d) {
       numero: c.numero, fecha: c.fecha, tipo: c.tipo, paciente: c.paciente, tipoDocumento: c.tipoDocumento, documento: c.documento,
       nacimiento: c.nacimiento, telefono: c.telefono, correo: c.correo, profesional: c.profesional, autoriza: c.autoriza,
       firmantes: c.firmantes.map(f => f.nombre + ' (' + f.parentesco + ', ' + f.tipoDocumento + ' ' + f.documento + ')').join(' · '),
-      virtual: c.virtual ? 'si' : 'no', alertas: c.alertas.join(' '), version: VERSION_CONSENTIMIENTO, huella: huella, estado: 'firmado'
+      virtual: c.virtual ? 'si' : 'no', alertas: c.alertas.join(' '), version: VERSION_CONSENTIMIENTO, huella: huella, estado: 'firmado',
+      imagen: c.imagen
     }]);
 
-    // La copia de la familia y la descarga NO llevan la firma escaneada del profesional
-    const pdfFamilia = pdfConsentimiento(c, false);
+    // La copia de la familia y la descarga NO llevan la firma escaneada del profesional,
+    // que solo va en el primer documento: los demás PDF son iguales y no se crean otra vez
+    const copias = [pdfConsentimiento(c, documentos[0], false)].concat(pdfs.slice(1));
     let copia = true;
-    try { copiaConsentimiento(c, pdfFamilia); } catch (err) { copia = false; console.log('Copia sin enviar: ' + err); }
-    return { ok: true, numero: c.numero, copia: copia, nombre: pdfFamilia.getName(), base64: Utilities.base64Encode(pdfFamilia.getBytes()) };
+    try { copiaConsentimiento(c, copias); } catch (err) { copia = false; console.log('Copia sin enviar: ' + err); }
+    return { ok: true, numero: c.numero, copia: copia,
+             archivos: copias.map(x => ({ nombre: x.getName(), base64: Utilities.base64Encode(x.getBytes()) })) };
   });
 }
 
@@ -1711,31 +1952,49 @@ function sha256(bytes) {
     .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
 }
 
-// conFirma = true solo para el PDF que llega al correo del profesional
-function pdfConsentimiento(c, conFirma) {
-  const t = textoConsentimiento(c.tipo);
+// Crea el PDF de un documento. conFirma = true solo para el que llega al correo del profesional.
+function pdfConsentimiento(c, d, conFirma) {
   const e = escaparHtml;
-  const titulo = s => '<div style="font-weight:bold;color:#1a4a6b;margin:12px 0 3px">' + e(s) + '</div>';
+  const titulo = s => s ? '<div style="font-weight:bold;color:#1a4a6b;margin:12px 0 3px">' + e(s) + '</div>' : '';
   const fila = (a, b) => '<tr><td style="padding:3px 12px 3px 0;color:#5a7184;width:170px;vertical-align:top">' + a + '</td><td style="padding:3px 0"><strong>' + e(b) + '</strong></td></tr>';
+  const parrafo = p => p.lista ? listaHtml(p.lista)
+    : p.subtitulo ? '<div style="font-weight:bold;margin:6px 0 2px">' + e(p.subtitulo) + '</div>'
+    : '<div style="margin-bottom:4px;text-align:justify">' + e(p) + '</div>';
   const doc = x => TIPOS_DOCUMENTO[x.tipoDocumento] + ' ' + x.documento;
   const firma = (img, nombre, detalle, ancho) =>
     '<td style="width:50%;padding:8px 16px 8px 0;vertical-align:bottom">' +
     (img ? '<img src="' + img + '" width="' + (ancho || 210) + '" height="70">' : '<div style="height:70px"></div>') +
     '<div style="border-top:1px solid #1e2b3a;padding-top:4px"><strong>' + e(nombre) + '</strong><br>' + e(detalle) + '</div></td>';
 
+  // El menor y el profesional solo firman el documento de atención
+  const deAtencion = d.id === 'atencion' || d.id === 'adulto';
   const firmas = c.firmantes.map(f => firma(f.firma, f.nombre, f.parentesco + ' · ' + doc(f)));
-  if (c.firmaMenor) firmas.push(firma(c.firmaMenor, c.paciente, 'Paciente menor de edad (' + c.edad + ' años) · ' + doc(c)));
-  const tp = TARJETAS_PROFESIONALES[c.profesional];
-  const firmaPro = firmaProfesional(c.profesional);
-  firmas.push(firma(conFirma ? firmaPro : '', c.profesional, 'Profesional · Tarjeta profesional: ' + (tp || '____________________') +
-    (firmaPro && !conFirma ? ' · Firma en el original que conserva el profesional' : ''), 187));
+  if (deAtencion) {
+    if (c.firmaMenor) firmas.push(firma(c.firmaMenor, c.paciente, 'Paciente menor de edad (' + c.edad + ' años) · ' + doc(c)));
+    const tp = TARJETAS_PROFESIONALES[c.profesional];
+    const firmaPro = firmaProfesional(c.profesional);
+    firmas.push(firma(conFirma ? firmaPro : '', c.profesional, 'Profesional · Tarjeta profesional: ' + (tp || '____________________') +
+      (firmaPro && !conFirma ? ' · Firma en el original que conserva el profesional' : ''), 187));
+  }
   let filasFirmas = '';
   for (let i = 0; i < firmas.length; i += 2) {
     filasFirmas += '<tr style="page-break-inside:avoid">' + firmas[i] + (firmas[i + 1] || '<td></td>') + '</tr>';
   }
 
+  // Casillas como SÍ o NO, con sus grupos y lo que la persona escribió
+  let casillas = '';
+  let grupo = '';
+  d.casillas.forEach(x => {
+    if ((x.grupo || '') !== grupo) { grupo = x.grupo || ''; casillas += grupo ? parrafo({ subtitulo: grupo }) : '<div style="height:6px"></div>'; }
+    const si = c.acepta[x.id] === true;
+    casillas += '<div style="margin:2px 0 2px 10px"><strong>' + (si ? 'SÍ' : 'NO') + '</strong> · ' + e(x.texto) + '</div>';
+  });
+  if (d.campos) Object.keys(d.campos).forEach(k => {
+    if (c.campos[k]) casillas += '<div style="margin:2px 0 2px 10px">' + e(d.campos[k]) + ': <strong>' + e(c.campos[k]) + '</strong></div>';
+  });
+  casillas += '<div style="margin:2px 0 2px 10px"><strong>SÍ</strong> · ' + e(CASILLA_FIRMA) + '</div>';
+
   const autorizan = { ambos: 'Ambos padres', uno: 'Uno de los padres', representante: 'Representante legal' };
-  const dec = t.declaraciones;
   const html =
     '<html><body style="font-family:Arial,sans-serif;color:#1e2b3a;font-size:11px;line-height:1.45;margin:30px">' +
     '<table style="width:100%;border-collapse:collapse;font-size:11px"><tr>' +
@@ -1744,34 +2003,31 @@ function pdfConsentimiento(c, conFirma) {
     '<div style="color:#5a7184">Atención psicológica profesional · Colombia<br>Tel. 300 480 4521 · rafa-0512@hotmail.com</div></td>' +
     '<td style="text-align:right;vertical-align:top">N.º <strong>' + c.numero + '</strong><br>' + e(c.fecha) + ' (hora de Colombia)</td></tr></table>' +
     '<hr style="border:none;border-top:3px solid #3cb6a0;margin:12px 0">' +
-    '<div style="font-size:15px;font-weight:bold;text-align:center;color:#1a4a6b;margin-bottom:10px">' + e(t.titulo) + '</div>' +
+    '<div style="font-size:15px;font-weight:bold;text-align:center;color:#1a4a6b;margin-bottom:10px">' + e(d.titulo) + '</div>' +
 
-    titulo('Datos') + '<table style="border-collapse:collapse;font-size:11px;width:100%">' +
-    fila('Paciente', c.paciente) + fila('Documento', doc(c)) +
+    titulo(c.tipo === 'menor' ? 'Datos del menor y del representante legal' : 'Datos') +
+    '<table style="border-collapse:collapse;font-size:11px;width:100%">' +
+    fila(c.tipo === 'menor' ? 'Menor de edad' : 'Paciente', c.paciente) + fila('Documento', doc(c)) +
     fila('Fecha de nacimiento', fechaCorta(c.nacimiento) + ' (' + c.edad + ' años)') +
     (c.tipo === 'menor'
-      ? fila('Autoriza', autorizan[c.autoriza] + ': ' + c.firmantes.map(f => f.nombre + ' (' + f.parentesco + ')').join(' y ')) +
+      ? fila('Autoriza', autorizan[c.autoriza] + ': ' + c.firmantes.map(f => f.nombre + ' (' + f.parentesco + ', ' + doc(f) + ')').join(' y ')) +
         (c.motivo ? fila('Por qué firma uno solo', MOTIVOS_UN_PADRE[c.motivo]) : '') +
         (c.soporte ? fila('Documento que lo acredita', c.soporte) : '') +
-        fila('Opinión del menor', ASENTIMIENTOS[c.asentimiento])
+        (deAtencion ? fila('Asentimiento del menor', ASENTIMIENTOS[c.asentimiento]) : '')
       : '') +
     fila('Contacto', c.telefono + ' · ' + c.correo) + fila('Profesional', c.profesional) + '</table>' +
 
-    t.secciones.map(s => titulo(s.titulo) + s.parrafos.map(p => '<div style="margin-bottom:4px;text-align:justify">' + e(p) + '</div>').join('')).join('') +
-    titulo('Pagos y cancelaciones') + listaHtml(POLITICAS) +
-    titulo('Sustento legal') + listaHtml(t.leyes) +
-    titulo('Declaraciones aceptadas') +
-    listaHtml([dec.info, dec.atencion, dec.datos, dec.firma].map(x => 'SÍ. ' + x)
-      .concat((c.virtual ? 'SÍ. ' : 'NO. ') + dec.virtual.replace(' (Opcional)', ''))) +
-
+    d.secciones.map(s => titulo(s.titulo) + s.parrafos.map(parrafo).join('')).join('') +
+    titulo('Sustento legal') + listaHtml(d.leyes) +
+    titulo('Aceptación digital') + casillas +
     titulo('Firmas') + '<table style="width:100%;border-collapse:collapse;font-size:11px">' + filasFirmas + '</table>' +
     '<div style="margin-top:16px;font-size:9px;color:#5a7184;border-top:1px solid #dde6ee;padding-top:6px">' +
-    'Firmado electrónicamente el ' + e(c.fecha) + ' (hora de Colombia) en ' + SITIO_URL + 'consentimiento.html · Versión del texto: ' + VERSION_CONSENTIMIENTO +
+    'Registro electrónico de aceptación: ' + c.numero + ' · Firmado el ' + e(c.fecha) + ' (hora de Colombia) en ' + SITIO_URL + 'consentimiento.html · Versión del texto: ' + VERSION_CONSENTIMIENTO +
     ' · Dispositivo: ' + e(c.dispositivo) + '</div></body></html>';
 
   const nombre = c.paciente.replace(/[\\\/:*?"<>|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
   return Utilities.newBlob(html, 'text/html', 'consentimiento.html').getAs('application/pdf')
-    .setName('Consentimiento - ' + nombre + (c.tipo === 'menor' ? ' (menor de edad)' : '') + ' - ' + c.numero + '.pdf');
+    .setName(d.archivo + ' - ' + nombre + (c.tipo === 'menor' ? ' (menor de edad)' : '') + ' - ' + c.numero + '.pdf');
 }
 
 function fechaCorta(fecha) {
@@ -1779,7 +2035,7 @@ function fechaCorta(fecha) {
 }
 
 // Correo para el profesional, con el nombre del paciente en el asunto y el PDF adjunto
-function correoConsentimiento(c, pdf, huella) {
+function correoConsentimiento(c, pdfs, huella) {
   const e = escaparHtml;
   MailApp.sendEmail({
     to: CORREO_CONSENTIMIENTOS || Session.getEffectiveUser().getEmail(),
@@ -1794,23 +2050,24 @@ function correoConsentimiento(c, pdf, huella) {
       '<strong>Firma:</strong> ' + e(c.firmantes.map(f => f.nombre + ' (' + f.parentesco + ')').join(' y ')) + '<br>' +
       '<strong>Contacto:</strong> ' + e(c.telefono + ' · ' + c.correo) + '<br>' +
       '<strong>Profesional:</strong> ' + e(c.profesional) + '<br>' +
-      '<strong>Videollamada:</strong> ' + (c.virtual ? 'sí autoriza' : 'NO autoriza') + '</p>' +
+      '<strong>Videollamada:</strong> ' + (c.virtual ? 'sí autoriza' : 'NO autoriza') +
+      (c.imagen ? '<br><strong>Fotos, videos y grabaciones:</strong> ' + e(c.imagen) : '') + '</p>' +
       (c.alertas.length ? '<div style="background:#fff4d6;padding:10px 14px;border-radius:8px"><strong>⚠️ Antes de atender:</strong>' + listaHtml(c.alertas) + '</div>' : '') +
-      '<p>El PDF firmado va adjunto. <strong>Guárdalo en la historia clínica.</strong></p>' +
-      '<p style="font-size:11px;color:#5a7184">N.º ' + c.numero + ' · Huella SHA-256 del PDF (sirve para comprobar que no fue modificado): ' + huella + '</p></div>',
-    attachments: [pdf],
+      '<p>' + (pdfs.length > 1 ? 'Van adjuntos los ' + pdfs.length + ' documentos firmados. <strong>Guárdalos' : 'El PDF firmado va adjunto. <strong>Guárdalo') + ' en la historia clínica.</strong></p>' +
+      '<p style="font-size:11px;color:#5a7184">N.º ' + c.numero + ' · Huella SHA-256 de cada PDF (sirve para comprobar que no fue modificado): ' + huella + '</p></div>',
+    attachments: pdfs,
     name: 'Bienestar Emocional'
   });
 }
 
-function copiaConsentimiento(c, pdf) {
+function copiaConsentimiento(c, pdfs) {
   MailApp.sendEmail({
     to: c.correo,
     subject: 'Copia de tu consentimiento informado - Bienestar Emocional',
     htmlBody: '<div style="font-family:Arial,sans-serif;max-width:560px;color:#1e2b3a"><h2 style="color:#1a4a6b">Recibimos tu consentimiento</h2>' +
-      '<p>Adjuntamos tu copia en PDF. Solo se firma una vez: no tienes que llenarlo de nuevo en las próximas sesiones.</p>' +
+      '<p>Adjuntamos tu copia en PDF' + (pdfs.length > 1 ? ' de los ' + pdfs.length + ' documentos' : '') + '. Solo se firma una vez: no tienes que llenarlo de nuevo en las próximas sesiones.</p>' +
       '<p>Puedes retirar tu autorización o hacer preguntas escribiendo al WhatsApp 300 480 4521.</p></div>',
-    attachments: [pdf],
+    attachments: pdfs,
     name: 'Bienestar Emocional'
   });
 }

@@ -123,14 +123,11 @@
                         </div>
                     </section>
 
-                    <!-- 4. Texto -->
+                    <!-- 4. Documentos (los textos vienen de Codigo.gs) -->
                     <section>
-                        <h2 class="cons-titulo" id="consTituloTexto"></h2>
-                        <div class="cons-texto" id="consTexto" tabindex="0" role="region" aria-label="Texto del consentimiento"></div>
-                        <details class="cons-leyes">
-                            <summary>⚖️ Leyes que respaldan este consentimiento</summary>
-                            <ul id="consLeyes"></ul>
-                        </details>
+                        <p class="cons-ayuda" id="consGuia">Son <strong>tres documentos separados</strong>. Ábrelos uno por uno, léelos y marca
+                        tus respuestas. Los datos y la firma se llenan una sola vez.</p>
+                        <div id="consDocumentos"></div>
                     </section>
 
                     <!-- 5. Opinión del menor -->
@@ -158,7 +155,7 @@
                     <p id="consCopia"></p>
                 </div>
                 <div class="cons-botones">
-                    <button type="button" class="cons-btn cons-btn-principal" id="consDescargar">📄 Descargar PDF</button>
+                    <div id="consArchivos"></div>
                     <button type="button" class="cons-btn" id="consWhatsApp">📱 Enviar también por WhatsApp</button>
                 </div>
                 <p class="cons-ayuda" id="consNotaWhatsApp" hidden></p>

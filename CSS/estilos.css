@@ -5034,6 +5034,21 @@ body.pg-panel > main {
 :where(.pg-consentimiento) .cons-leyes { margin: 12px 0 25px; font-size: 13px; line-height: 1.55; color: #333; }
 :where(.pg-consentimiento) .cons-leyes summary { cursor: pointer; font-weight: 600; color: #1a4a6b; font-size: 14px; }
 :where(.pg-consentimiento) .cons-leyes li { margin-top: 6px; }
+:where(.pg-consentimiento) .cons-texto h5 { font-size: 14px; margin: 8px 0 4px; }
+:where(.pg-consentimiento) .cons-texto ul { margin-bottom: 8px; }
+:where(.pg-consentimiento) .cons-doc { margin-bottom: 12px; border: 2px solid #dde6ee; border-radius: 10px; background: #fff; }
+:where(.pg-consentimiento) .cons-doc > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; font-size: 16px; font-weight: 600; line-height: 1.35; color: #1a4a6b; cursor: pointer; list-style: none; }
+:where(.pg-consentimiento) .cons-doc > summary::-webkit-details-marker { display: none; }
+:where(.pg-consentimiento) .cons-doc[open] > summary { border-bottom: 1px solid #dde6ee; background: #f3f8fc; border-radius: 8px 8px 0 0; }
+:where(.pg-consentimiento) .cons-doc.completo { border-color: #3cb6a0; }
+:where(.pg-consentimiento) .cons-doc-estado { flex-shrink: 0; padding: 3px 10px; border-radius: 12px; background: #fff4d6; color: #7a5200; font-size: 13px; }
+:where(.pg-consentimiento) .completo .cons-doc-estado { background: #e3f6ee; color: #17694a; }
+:where(.pg-consentimiento) .cons-doc-cuerpo { padding: 18px 16px 6px; }
+:where(.pg-consentimiento) .cons-opciones-imagen { margin-bottom: 15px; padding: 14px 16px 4px; background: #f0f4ff; border-radius: 8px; }
+:where(.pg-consentimiento) .cons-opciones-imagen h4 { margin-bottom: 8px; font-size: 14px; color: #1a4a6b; }
+:where(.pg-consentimiento) .cons-opciones-imagen .form-group { margin-bottom: 15px; }
+:where(.pg-consentimiento) #consDeclaraciones { margin-top: 10px; }
+:where(.pg-consentimiento) #consArchivos { display: contents; }
 :where(.pg-consentimiento) .cons-ayuda { font-size: 14px; line-height: 1.5; color: #4a5f70; margin: 0 0 14px; }
 :where(.pg-consentimiento) .consentimiento { font-size: 14px; }
 :where(.pg-consentimiento) .cons-firma { margin: 6px 0 20px; }

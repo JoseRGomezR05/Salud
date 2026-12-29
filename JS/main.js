@@ -2408,6 +2408,7 @@ if (pagina('panel')) (function () {
                     <p>${esc(c.tipoDocumento)} ${esc(c.documento)} · N.º ${esc(c.numero)} · ${esc(c.fecha)} · con ${esc(c.profesional)}</p>
                     <p>Firma: ${esc(c.firmantes)}</p>
                     <p>📞 ${esc(c.telefono)} · ✉️ ${esc(c.correo)} · 🎥 ${c.virtual === 'si' ? 'autoriza videollamada' : 'NO autoriza videollamada'}</p>
+                    ${c.imagen ? `<p>📷 Fotos, videos y grabaciones: <strong>${esc(c.imagen)}</strong></p>` : ''}
                     ${c.alertas ? `<p class="panel-mensaje">⚠️ ${esc(c.alertas)}</p>` : ''}
                 </div>
                 <div class="panel-item-acciones">
@@ -3202,7 +3203,8 @@ if (pagina('consentimiento')) (function () {
     let firmantes = [];      // bloques de firma visibles
     let firmaMenor = null;
     let repetir = false;     // la persona pidió llenarlo de nuevo
-    let pdf = null;
+    let pdfs = [];
+    let documentos = [];     // documentos que se firman según el tipo
 
     const mensaje = (el, texto) => { el.textContent = texto || ''; el.hidden = !texto; };
     const sinConexion = e => /fetch/i.test(e.message) ? 'No se pudo conectar. Revisa tu internet e intenta de nuevo.' : e.message;
@@ -3269,23 +3271,13 @@ if (pagina('consentimiento')) (function () {
         tipo = nuevo;
         repetir = false;
         const menor = tipo === 'menor';
-        const t = datos.textos[tipo];
         document.querySelectorAll('.cons-opcion').forEach(b => b.setAttribute('aria-pressed', b.dataset.tipo === tipo));
         $('consForm').reset();
         $('consForm').querySelectorAll('.campo-error').forEach(quitarAviso);
         $('consTituloPaciente').textContent = menor ? 'Datos del menor de edad' : 'Tus datos';
-        $('consTipoDoc').innerHTML = opciones(menor ? DOCS_MENOR : DOCS_ADULTO, datos.documentos, 'Elige');
+        $('consTipoDoc').innerHTML = opciones(menor ? DOCS_MENOR : DOCS_ADULTO, datos.tiposDocumento, 'Elige');
         $('consAutoriza').hidden = $('consOpinion').hidden = !menor;
-        $('consTituloTexto').textContent = t.titulo;
-        $('consTexto').innerHTML = t.secciones.map(s =>
-            `<h4>${esc(s.titulo)}</h4>` + s.parrafos.map(p => `<p>${esc(p)}</p>`).join('')).join('') +
-            `<h4>Pagos y cancelaciones</h4><ul>${POLITICAS.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`;
-        $('consTexto').scrollTop = 0;
-        $('consLeyes').innerHTML = t.leyes.map(l => `<li>${esc(l)}</li>`).join('');
-        $('consDeclaraciones').innerHTML = ['info', 'atencion', 'datos', 'firma', 'virtual'].map(k =>
-            `<label class="consentimiento"><input type="checkbox" id="consAcepta-${k}"><span>${esc(t.declaraciones[k])}</span></label>`).join('');
-        $('consDeclaraciones').querySelectorAll('input').forEach(c =>
-            c.addEventListener('change', () => quitarAviso(c.closest('label'))));
+        pintarDocumentos();
         mensaje($('consError'), '');
         $('consYaFirmado').hidden = true;
         $('consResto').hidden = false;
@@ -3293,6 +3285,78 @@ if (pagina('consentimiento')) (function () {
         $('consForm').hidden = false;
         pintarFirmantes();
         pintarOpinion();
+    }
+
+    // ---------- Documentos: tres separados para menores, uno para adultos ----------
+    const casilla = id => $('consAcepta-' + id);
+    const htmlCasilla = (id, texto) =>
+        `<label class="consentimiento"><input type="checkbox" id="consAcepta-${id}"><span>${esc(texto)}</span></label>`;
+
+    function htmlCasillas(d) {
+        const opciones = d.casillas.filter(c => c.opcion);
+        const fijas = d.casillas.filter(c => !c.opcion).map(c =>
+            htmlCasilla(c.id, c.texto + (c.obligatoria ? '' : ' (Opcional)'))).join('');
+        if (!opciones.length) return fijas;
+        const campo = k => `<div class="form-group" id="consGrupoCampo-${k}" hidden><label for="consCampo-${k}">${esc(d.campos[k])} *</label>
+            <input type="text" id="consCampo-${k}" maxlength="300"></div>`;
+        const grupos = [...new Set(opciones.map(c => c.grupo))].map(g => {
+            const suyas = opciones.filter(c => c.grupo === g);
+            return `<h4>${esc(g)}</h4>` + suyas.map(c => htmlCasilla(c.id, c.texto)).join('') +
+                [...new Set([].concat(...suyas.map(c => c.campos || [])))].map(campo).join('');
+        }).join('');
+        return `<div class="cons-radios" id="consImagen">
+                <label><input type="radio" name="consImagen" value="ninguna"> <span><strong>No autorizo</strong> fotos, videos ni grabaciones</span></label>
+                <label><input type="radio" name="consImagen" value="algunas"> <span><strong>Sí autorizo</strong> solo lo que marque aquí</span></label>
+            </div>
+            <div class="cons-opciones-imagen" id="consOpcionesImagen" hidden>${grupos}</div>${fijas}`;
+    }
+
+    function pintarDocumentos() {
+        documentos = datos.documentos[tipo];
+        const varios = documentos.length > 1;
+        $('consGuia').hidden = !varios;
+        const parrafo = p => p.lista ? `<ul>${p.lista.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+            : p.subtitulo ? `<h5>${esc(p.subtitulo)}</h5>` : `<p>${esc(p)}</p>`;
+        $('consDocumentos').innerHTML = documentos.map(d => {
+            const cuerpo = `
+                <h2 class="cons-titulo">${esc(d.titulo)}</h2>
+                <div class="cons-texto" tabindex="0" role="region" aria-label="${esc(d.titulo)}">${d.secciones.map(s =>
+                    (s.titulo ? `<h4>${esc(s.titulo)}</h4>` : '') + s.parrafos.map(parrafo).join('')).join('')}</div>
+                <details class="cons-leyes"><summary>⚖️ Leyes que respaldan este documento</summary>
+                    <ul>${d.leyes.map(l => `<li>${esc(l)}</li>`).join('')}</ul></details>
+                ${htmlCasillas(d)}`;
+            return varios ? `<details class="cons-doc" data-doc="${esc(d.id)}">
+                <summary><span>📄 ${esc(d.corto)}</span><span class="cons-doc-estado">Pendiente</span></summary>
+                <div class="cons-doc-cuerpo">${cuerpo}</div></details>` : cuerpo;
+        }).join('');
+        $('consDeclaraciones').innerHTML = htmlCasilla('firma', datos.firma);
+        actualizarDocumentos();
+    }
+
+    // Muestra lo que depende de cada respuesta y marca los documentos ya completos
+    function actualizarDocumentos() {
+        const respuesta = elegido('consImagen');
+        documentos.forEach(d => {
+            const opciones = d.casillas.filter(c => c.opcion);
+            if (opciones.length) {
+                $('consOpcionesImagen').hidden = respuesta !== 'algunas';
+                Object.keys(d.campos).forEach(k => {
+                    $('consGrupoCampo-' + k).hidden = !opciones.some(c => (c.campos || []).includes(k) && casilla(c.id).checked);
+                });
+            }
+            const caja = document.querySelector(`.cons-doc[data-doc="${d.id}"]`);
+            if (!caja) return;
+            const completo = d.casillas.every(c => !c.obligatoria || casilla(c.id).checked) &&
+                (!opciones.length || respuesta === 'ninguna' || (respuesta === 'algunas' && opciones.some(c => casilla(c.id).checked) && !camposPendientes(d).length));
+            caja.classList.toggle('completo', completo);
+            caja.querySelector('.cons-doc-estado').textContent = completo ? '✓ Listo' : 'Pendiente';
+        });
+    }
+
+    // Datos que faltan por escribir según lo autorizado en fotos y videos
+    function camposPendientes(d) {
+        return elegido('consImagen') !== 'algunas' ? []
+            : Object.keys(d.campos || {}).filter(k => !$('consGrupoCampo-' + k).hidden && !$('consCampo-' + k).value.trim());
     }
 
     function pintarFirmantes() {
@@ -3318,7 +3382,7 @@ if (pagina('consentimiento')) (function () {
                     <div class="form-group"><label for="consF${i}Parentesco">Parentesco *</label><select id="consF${i}Parentesco">${opciones(parentescos, null, 'Elige')}</select></div>
                 </div>
                 <div class="cons-fila">
-                    <div class="form-group"><label for="consF${i}Tipo">Tipo de documento *</label><select id="consF${i}Tipo">${opciones(DOCS_ADULTO.concat('TI'), datos.documentos)}</select></div>
+                    <div class="form-group"><label for="consF${i}Tipo">Tipo de documento *</label><select id="consF${i}Tipo">${opciones(DOCS_ADULTO.concat('TI'), datos.tiposDocumento)}</select></div>
                     <div class="form-group"><label for="consF${i}Doc">Número *</label><input type="text" id="consF${i}Doc" maxlength="30" autocomplete="off"></div>
                 </div>`;
             cont.appendChild(bloque);
@@ -3381,8 +3445,21 @@ if (pagina('consentimiento')) (function () {
             revisar($('consAsentimiento'), !elegido('consAsentimiento'), 'Elige una opción.');
             if (firmaMenor) revisar(firmaMenor.lienzo, !firmaMenor.lista(), 'Falta la firma del adolescente.');
         }
-        ['info', 'atencion', 'datos', 'firma'].forEach(k =>
-            revisar($('consAcepta-' + k).closest('label'), !$('consAcepta-' + k).checked, 'Marca esta casilla para continuar.'));
+        const marcar = id => revisar(casilla(id).closest('label'), !casilla(id).checked, 'Marca esta casilla para continuar.');
+        documentos.forEach(d => {
+            const opciones = d.casillas.filter(c => c.opcion);
+            if (opciones.length) {
+                const respuesta = elegido('consImagen');
+                const nada = respuesta === 'algunas' && !opciones.some(c => casilla(c.id).checked);
+                revisar($('consImagen'), !respuesta || nada, nada ? 'Marca al menos una opción o elige «No autorizo».' : 'Elige una opción.');
+                const faltan = camposPendientes(d);
+                Object.keys(d.campos).forEach(k => revisar($('consCampo-' + k), faltan.includes(k), 'Este dato es obligatorio.'));
+            }
+            d.casillas.filter(c => c.obligatoria).forEach(c => marcar(c.id));
+        });
+        marcar('firma');
+        // Un error dentro de un documento cerrado no se vería
+        document.querySelectorAll('.cons-doc').forEach(caja => { if (caja.querySelector('.aviso-campo')) caja.open = true; });
 
         const limpio = campo => campo.value.replace(/[^a-z0-9]/gi, '').toUpperCase();
         firmantes.forEach((f, i) => {
@@ -3407,10 +3484,12 @@ if (pagina('consentimiento')) (function () {
         boton.disabled = true;
         boton.textContent = 'Enviando... no cierres la página';
         const acepta = {};
-        ['info', 'atencion', 'datos', 'firma', 'virtual'].forEach(k => { acepta[k] = $('consAcepta-' + k).checked; });
+        [].concat(...documentos.map(d => d.casillas.map(c => c.id)), 'firma').forEach(k => { acepta[k] = casilla(k).checked; });
+        const campos = {};
+        documentos.forEach(d => Object.keys(d.campos || {}).forEach(k => { campos[k] = $('consCampo-' + k).value; }));
         try {
             const r = await llamarAPI('enviarConsentimiento', {
-                tipo, version: datos.version, acepta,
+                tipo, version: datos.version, acepta, campos, imagen: elegido('consImagen'),
                 paciente: { nombre: $('consNombre').value, tipoDocumento: $('consTipoDoc').value, documento: $('consDocumento').value, nacimiento: $('consNacimiento').value },
                 telefono: $('consTelefono').value, correo: $('consCorreo').value.trim(), profesional: $('consProfesional').value,
                 autoriza: elegido('consQuien'), motivo: $('consMotivo').value, soporte: $('consSoporte').value,
@@ -3423,8 +3502,9 @@ if (pagina('consentimiento')) (function () {
                 dispositivo: navigator.userAgent
             });
             if (!r.ok) throw new Error(r.error || 'No se pudo enviar.');
-            const bytes = Uint8Array.from(atob(r.base64), c => c.charCodeAt(0));
-            pdf = new File([bytes], r.nombre, { type: 'application/pdf' });
+            pdfs = r.archivos.map(a => new File([Uint8Array.from(atob(a.base64), c => c.charCodeAt(0))], a.nombre, { type: 'application/pdf' }));
+            $('consArchivos').innerHTML = pdfs.map((p, i) =>
+                `<button type="button" class="cons-btn cons-btn-principal" data-pdf="${i}">📄 Descargar ${esc(pdfs.length > 1 ? p.name.split(' - ')[0] : 'PDF')}</button>`).join('');
             $('consNumero').textContent = r.numero;
             $('consCopia').textContent = r.copia ? 'Te enviamos una copia en PDF a tu correo.' : 'No pudimos enviarte la copia por correo: descárgala aquí.';
             $('consForm').hidden = $('consOpciones').hidden = true;
@@ -3439,7 +3519,7 @@ if (pagina('consentimiento')) (function () {
     });
 
     // ---------- PDF: descargar o compartir ----------
-    function descargarPdf() {
+    function descargarPdf(pdf) {
         const enlace = document.createElement('a');
         enlace.href = URL.createObjectURL(pdf);
         enlace.download = pdf.name;
@@ -3448,15 +3528,18 @@ if (pagina('consentimiento')) (function () {
         enlace.remove();
         setTimeout(() => URL.revokeObjectURL(enlace.href), 10000);
     }
-    $('consDescargar').addEventListener('click', descargarPdf);
+    $('consArchivos').addEventListener('click', e => {
+        const boton = e.target.closest('[data-pdf]');
+        if (boton) descargarPdf(pdfs[boton.dataset.pdf]);
+    });
     $('consWhatsApp').addEventListener('click', async () => {
         // En celulares se comparte el archivo; WhatsApp no permite adjuntarlo desde un enlace
-        if (navigator.canShare && navigator.canShare({ files: [pdf] })) {
-            try { await navigator.share({ files: [pdf], title: pdf.name }); return; }
+        if (navigator.canShare && navigator.canShare({ files: pdfs })) {
+            try { await navigator.share({ files: pdfs, title: 'Consentimiento informado' }); return; }
             catch (e) { if (e.name === 'AbortError') return; }
         }
-        descargarPdf();
-        mensaje($('consNotaWhatsApp'), 'Se descargó el PDF. Adjúntalo con el clip 📎 en la conversación de WhatsApp que se abrió.');
+        pdfs.forEach(descargarPdf);
+        mensaje($('consNotaWhatsApp'), pdfs.length > 1 ? 'Se descargaron los PDF. Adjúntalos con el clip 📎 en la conversación de WhatsApp que se abrió.' : 'Se descargó el PDF. Adjúntalo con el clip 📎 en la conversación de WhatsApp que se abrió.');
         window.open('https://wa.me/573004804521?text=' + encodeURIComponent(
             `Hola, ya firmé el consentimiento informado N.º ${$('consNumero').textContent} de ${$('consNombre').value.trim()}. Adjunto el PDF.`), '_blank');
     });
@@ -3469,6 +3552,11 @@ if (pagina('consentimiento')) (function () {
     }));
     $('consQuien').addEventListener('change', () => { quitarAviso($('consQuien')); pintarFirmantes(); });
     $('consAsentimiento').addEventListener('change', () => { quitarAviso($('consAsentimiento')); pintarOpinion(); });
+    $('consResto').addEventListener('change', e => {
+        if (e.target.type === 'checkbox') quitarAviso(e.target.closest('label'));
+        if (e.target.name === 'consImagen' || e.target.closest('#consOpcionesImagen')) quitarAviso($('consImagen'));
+        actualizarDocumentos();
+    });
     $('consNacimiento').addEventListener('change', () => { pintarOpinion(); revisarSiFirmo(); });
     $('consDocumento').addEventListener('change', revisarSiFirmo);
     $('consOtraVez').addEventListener('click', () => {
@@ -3483,8 +3571,8 @@ if (pagina('consentimiento')) (function () {
         if (!apiActiva()) return mensaje($('consMensaje'), 'La base de datos no está configurada.');
         mensaje($('consMensaje'), 'Cargando el consentimiento...');
         try {
-            const r = await llamarAPI('textosConsentimiento');
-            if (!r.ok) throw new Error('El consentimiento en línea todavía no está activado. Escríbenos por WhatsApp.');
+            const r = await llamarAPI('textosConsentimiento', { formato: 2 });
+            if (!r.ok || !r.documentos.menor) throw new Error('El consentimiento en línea todavía no está activado. Escríbenos por WhatsApp.');
             datos = r;
         } catch (e) {
             return mensaje($('consMensaje'), '⚠️ ' + sinConexion(e));

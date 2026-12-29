@@ -150,6 +150,11 @@ como **Atendida** en la pestaña Citas para que los ingresos sean exactos.
 La página tiene dos opciones: **Atención para menor de edad** (firman los dos padres, uno solo o el
 representante legal) y **Atención para adultos**.
 
+En menores se despliegan **tres documentos separados**: 1) atención psicológica, 2) datos personales y sensibles,
+y 3) fotos, videos y grabaciones. El tercero hay que responderlo, pero se puede decir que no a todo. Los datos y la
+firma se llenan una vez, y llegan tres PDF en el mismo correo. Los textos están en `DOCUMENTOS_MENOR` de `Codigo.gs`;
+el NIT, el domicilio y la política de datos, en `RESPONSABLE_DATOS`.
+
 1. **Panel → 📝 Consentimientos**: escribe el celular y envía el enlace por WhatsApp. En **Citas** también
    aparece el botón **📝 Pedir consentimiento** cuando no hay uno firmado con ese celular o correo.
 2. La persona llena los datos, lee el texto, marca las casillas y firma con el dedo o el mouse.
