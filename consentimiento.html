@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consentimiento informado para atención psicológica de menores de edad y adultos, con firma digital.">
+    <link rel="icon" type="image/svg+xml" href="img/logo-icono.svg">
+    <link rel="apple-touch-icon" href="img/logo-icono.png">
+    <title>Consentimiento informado | Bienestar Emocional</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="CSS/estilos.css">
+</head>
+<body class="pg pg-prueba pg-consentimiento">
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a href="index.html" class="site-brand">
+                <span class="site-title">Bienestar Emocional</span>
+                <span class="site-tagline">Tu camino hacia el equilibrio mental y emocional</span>
+            </a>
+            <button class="site-menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false">&#9776;</button>
+            <nav class="site-nav">
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="perfil.html">Perfil Profesional</a></li>
+                    <li><a href="Agendas.html">Agendar Cita</a></li>
+                    <li><a href="virtual.html">Atención Virtual</a></li>
+                    <li><a href="pruebas.html">Pruebas</a></li>
+                    <li><a href="organizaciones.html">Organizaciones</a></li>
+                    <li><a href="consentimiento.html">Consentimiento</a></li>
+                    <li><a href="pagos2.html">Pagos</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <p class="prueba-categoria">Antes de la primera sesión</p>
+            <h1>Consentimiento informado</h1>
+            <p class="subtitle">Es la autorización para recibir atención psicológica. Se llena <strong>una sola vez</strong>,
+            se firma en la pantalla y nos llega en PDF. Toma unos 5 minutos.</p>
+
+            <!-- 1. Elegir -->
+            <div class="cons-opciones" id="consOpciones">
+                <button type="button" class="cons-opcion" data-tipo="menor" aria-pressed="false">
+                    <span class="cons-icono" aria-hidden="true">🧒</span>
+                    <strong>Atención para menor de edad</strong>
+                    <span>Lo llenan y firman la mamá, el papá o los dos</span>
+                </button>
+                <button type="button" class="cons-opcion" data-tipo="adulto" aria-pressed="false">
+                    <span class="cons-icono" aria-hidden="true">🧑</span>
+                    <strong>Atención para adultos</strong>
+                    <span>Lo llena y firma el mismo paciente</span>
+                </button>
+            </div>
+            <p class="cons-mensaje" id="consMensaje" role="status" hidden></p>
+
+            <form id="consForm" novalidate hidden>
+                <!-- 2. Paciente -->
+                <section class="patient-info-section">
+                    <h3 id="consTituloPaciente">Datos del paciente</h3>
+                    <div class="form-group">
+                        <label for="consNombre">Nombre completo *</label>
+                        <input type="text" id="consNombre" maxlength="120">
+                    </div>
+                    <div class="cons-fila">
+                        <div class="form-group">
+                            <label for="consTipoDoc">Tipo de documento *</label>
+                            <select id="consTipoDoc"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="consDocumento">Número *</label>
+                            <input type="text" id="consDocumento" maxlength="30" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="consNacimiento">Fecha de nacimiento *</label>
+                        <input type="date" id="consNacimiento">
+                    </div>
+                </section>
+
+                <div class="cons-mensaje ok" id="consYaFirmado" role="status" hidden>
+                    <p><strong>✓ Este consentimiento ya está firmado</strong> <span id="consYaDetalle"></span>.
+                    No tienes que llenarlo otra vez.</p>
+                    <button type="button" class="cons-btn" id="consOtraVez">Llenarlo de nuevo (falta la firma del otro padre o cambiaron los datos)</button>
+                </div>
+
+                <div id="consResto">
+                    <section class="patient-info-section">
+                        <h3>Contacto y profesional</h3>
+                        <div class="cons-fila">
+                            <div class="form-group">
+                                <label for="consTelefono">Celular *</label>
+                                <input type="tel" id="consTelefono" maxlength="30" autocomplete="tel">
+                            </div>
+                            <div class="form-group">
+                                <label for="consCorreo">Correo (te llega una copia) *</label>
+                                <input type="email" id="consCorreo" maxlength="120" autocomplete="email">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="consProfesional">Profesional que atiende *</label>
+                            <select id="consProfesional"></select>
+                        </div>
+                    </section>
+
+                    <!-- 3. Quién autoriza (solo menores) -->
+                    <section class="patient-info-section" id="consAutoriza">
+                        <h3>¿Quién autoriza la atención?</h3>
+                        <div class="cons-radios" id="consQuien">
+                            <label><input type="radio" name="consQuien" value="ambos"> <span><strong>Los dos padres</strong> (recomendado): firman los dos aquí mismo</span></label>
+                            <label><input type="radio" name="consQuien" value="uno"> <span><strong>Uno de los padres</strong></span></label>
+                            <label><input type="radio" name="consQuien" value="representante"> <span><strong>Otro representante legal</strong> (tutor o persona autorizada por un juez o el ICBF)</span></label>
+                        </div>
+                        <div class="form-group" id="consGrupoMotivo" hidden>
+                            <label for="consMotivo">¿Por qué firma uno solo? *</label>
+                            <select id="consMotivo"></select>
+                        </div>
+                        <div class="form-group" id="consGrupoSoporte" hidden>
+                            <label for="consSoporte">Documento que lo acredita *</label>
+                            <input type="text" id="consSoporte" maxlength="200" placeholder="Ej.: sentencia de custodia o resolución del ICBF, número y fecha">
+                        </div>
+                    </section>
+
+                    <!-- 4. Texto -->
+                    <section>
+                        <h2 class="cons-titulo" id="consTituloTexto"></h2>
+                        <div class="cons-texto" id="consTexto" tabindex="0" role="region" aria-label="Texto del consentimiento"></div>
+                        <details class="cons-leyes">
+                            <summary>⚖️ Leyes que respaldan este consentimiento</summary>
+                            <ul id="consLeyes"></ul>
+                        </details>
+                    </section>
+
+                    <!-- 5. Opinión del menor -->
+                    <section class="patient-info-section" id="consOpinion">
+                        <h3>La opinión del menor</h3>
+                        <p class="cons-ayuda">Explícale con palabras sencillas: <em>«Vas a hablar con un psicólogo o psicóloga que te va a
+                        escuchar y ayudar. Pueden conversar, jugar o dibujar. Puedes preguntar lo que quieras y decir si algo no te gusta».</em></p>
+                        <div class="cons-radios" id="consAsentimiento"></div>
+                        <div id="consFirmaMenor" hidden></div>
+                    </section>
+
+                    <!-- 6. Declaraciones y firmas -->
+                    <section id="consDeclaraciones"></section>
+                    <section id="consFirmas"></section>
+
+                    <button type="submit" class="send-button" id="consEnviar">✍️ Firmar y enviar</button>
+                    <p class="cons-mensaje error" id="consError" role="alert" hidden></p>
+                </div>
+            </form>
+
+            <!-- 7. Listo -->
+            <section id="consListo" hidden>
+                <div class="cons-mensaje ok">
+                    <p><strong>✓ Consentimiento firmado y enviado.</strong> N.º <span id="consNumero"></span></p>
+                    <p id="consCopia"></p>
+                </div>
+                <div class="cons-botones">
+                    <button type="button" class="cons-btn cons-btn-principal" id="consDescargar">📄 Descargar PDF</button>
+                    <button type="button" class="cons-btn" id="consWhatsApp">📱 Enviar también por WhatsApp</button>
+                </div>
+                <p class="cons-ayuda" id="consNotaWhatsApp" hidden></p>
+            </section>
+
+            <p class="cons-ayuda">¿Tienes preguntas antes de firmar? Escríbenos por
+                <a href="https://wa.me/573004804521" target="_blank" rel="noopener">WhatsApp</a>.</p>
+            <div class="lineas-ayuda">
+                <strong>¿Necesitas ayuda urgente?</strong> Línea 192 opción 4 · Línea 106 · Emergencias 123
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <div>
+                <h4>Bienestar Emocional</h4>
+                <p>Atención psicológica profesional, presencial y virtual.</p>
+                <p>Colombia</p>
+            </div>
+            <div>
+                <h4>Contacto</h4>
+                <p><a href="tel:+573004804521">300 480 4521</a></p>
+                <p><a href="mailto:rafa-0512@hotmail.com">rafa-0512@hotmail.com</a></p>
+            </div>
+            <div>
+                <h4>Síguenos</h4>
+                <p><a href="https://www.facebook.com/profile.php?id=61569775550638" target="_blank" rel="noopener">Facebook</a></p>
+                <p><a href="https://wa.me/573004804521" target="_blank" rel="noopener">WhatsApp</a></p>
+            </div>
+        </div>
+        <p class="site-footer-bottom">&copy; <span class="site-year">2024</span> Bienestar Emocional. Todos los derechos reservados.</p>
+    </footer>
+    <script src="JS/config.js"></script>
+    <script src="JS/main.js"></script>
+</body>
+</html>

@@ -145,6 +145,31 @@ como **Atendida** en la pestaña Citas para que los ingresos sean exactos.
 
 ---
 
+## Consentimientos informados (consentimiento.html)
+
+La página tiene dos opciones: **Atención para menor de edad** (firman los dos padres, uno solo o el
+representante legal) y **Atención para adultos**.
+
+1. **Panel → 📝 Consentimientos**: escribe el celular y envía el enlace por WhatsApp. En **Citas** también
+   aparece el botón **📝 Pedir consentimiento** cuando no hay uno firmado con ese celular o correo.
+2. La persona llena los datos, lee el texto, marca las casillas y firma con el dedo o el mouse.
+3. Te llega un correo *"Consentimiento firmado: NOMBRE"* con el PDF. La familia recibe una copia.
+4. Se firma **una sola vez**: si la persona vuelve a entrar con el mismo documento y fecha de nacimiento,
+   la página le avisa que ya está firmado.
+
+- **El PDF solo queda en tu correo**: guárdalo en la historia clínica. La hoja *Consentimientos* guarda quién
+  firmó, cuándo y la huella del PDF, pero no el archivo.
+- Si el correo dice **(revisar)**, falta algo antes de atender: la firma del otro padre, la copia de la
+  decisión de un juez, o el menor no está de acuerdo.
+- **Anular** en el panel sirve cuando la persona retira la autorización o debe firmar otra vez.
+- En `Codigo.gs`: escribe las **tarjetas profesionales** en `TARJETAS_PROFESIONALES`; para recibir los PDF en
+  otro correo, llena `CORREO_CONSENTIMIENTOS`. Si cambias el texto, cambia también `VERSION_CONSENTIMIENTO`.
+- **Tu firma en el PDF**: en Apps Script presiona **+ → Secuencia de comandos**, llámala `Firma` y pega todo el
+  contenido de `apps-script/privado/Firma.gs`. Ese archivo solo está en tu computador: **nunca lo subas a GitHub**,
+  porque el repositorio es público y tiene tu firma y tu cédula. Tu firma solo sale en el PDF que llega a tu
+  correo; la copia de la familia dice "Firma en el original que conserva el profesional".
+- Cada consentimiento usa 2 de los 100 correos diarios.
+
 ## Asistente con inteligencia artificial (virtual.html)
 
 El asistente puede usar **Gemini (Google)** o **Claude (Anthropic)**. El script elige solo:

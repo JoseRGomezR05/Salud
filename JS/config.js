@@ -12,6 +12,10 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxQw_CVKT1_ymMXNGmRE5aY
 // enlaces de evaluación que se envían a las empresas.
 const SITIO_URL = 'https://josergomezr05.github.io/Salud/';
 
+// WhatsApp al que llegan TODAS las reservas y comprobantes de pago, sin
+// importar el profesional elegido (el mismo número que sale en el PDF).
+const WHATSAPP_RESERVAS = '573004804521';
+
 // Horas que se ofrecen en la agenda (deben coincidir con Agendas.html)
 // Cada cita se ofrece cada 45 minutos. Qué horas atiende cada profesional
 // se marca en el panel (pestaña Disponibilidad).

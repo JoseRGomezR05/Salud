@@ -28,6 +28,7 @@
                     <li><a href="virtual.html">Atención Virtual</a></li>
                     <li><a href="pruebas.html">Pruebas</a></li>
                     <li><a href="organizaciones.html">Organizaciones</a></li>
+                    <li><a href="consentimiento.html">Consentimiento</a></li>
                     <li><a href="pagos2.html">Pagos</a></li>
                 </ul>
             </nav>
@@ -62,6 +63,7 @@
                 <button type="button" class="panel-tab-btn activo" data-tab="empresas" role="tab">🏢 Empresas</button>
                 <button type="button" class="panel-tab-btn" data-tab="resumen" role="tab">📊 Resumen</button>
                 <button type="button" class="panel-tab-btn" data-tab="citas" role="tab">📅 Citas</button>
+                <button type="button" class="panel-tab-btn" data-tab="consentimientos" role="tab">📝 Consentimientos</button>
                 <button type="button" class="panel-tab-btn" data-tab="disponibilidad" role="tab">🕒 Disponibilidad</button>
             </nav>
 
@@ -141,6 +143,32 @@
                     <button type="button" class="panel-btn" id="citasRecargar">↻ Actualizar</button>
                 </div>
                 <div id="listaCitas" class="panel-lista"></div>
+            </div>
+
+            <!-- CONSENTIMIENTOS -->
+            <div class="panel-tab" id="tabConsentimientos" hidden>
+                <div class="panel-caja">
+                    <h2>Pedir un consentimiento</h2>
+                    <p class="panel-ayuda">Envía el enlace antes de la primera sesión. Se firma una sola vez y el PDF te llega al correo.</p>
+                    <div class="panel-campos">
+                        <label>Celular del paciente o de los padres
+                            <input type="tel" id="consTel" placeholder="300 000 0000">
+                        </label>
+                    </div>
+                    <div class="panel-acciones">
+                        <button type="button" class="panel-btn panel-btn-principal" data-pedir="menor">📱 WhatsApp: menor de edad</button>
+                        <button type="button" class="panel-btn panel-btn-principal" data-pedir="adulto">📱 WhatsApp: adulto</button>
+                        <button type="button" class="panel-btn" data-copiar="menor">Copiar enlace (menor)</button>
+                        <button type="button" class="panel-btn" data-copiar="adulto">Copiar enlace (adulto)</button>
+                    </div>
+                </div>
+                <div class="panel-filtros">
+                    <label>Buscar
+                        <input type="search" id="consBuscar" placeholder="Nombre, documento o celular">
+                    </label>
+                    <button type="button" class="panel-btn" id="consRecargar">↻ Actualizar</button>
+                </div>
+                <div id="listaConsentimientos" class="panel-lista"></div>
             </div>
 
             <!-- DISPONIBILIDAD -->

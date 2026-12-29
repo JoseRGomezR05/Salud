@@ -13,6 +13,8 @@
  *   Bloqueos        → fechas sin atención (vacaciones, festivos)
  *   Excepciones     → horario especial de una fecha (por ejemplo, un
  *                     sábado en que solo se atiende en la tarde)
+ *   Consentimientos → quién firmó el consentimiento informado (el PDF
+ *                     firmado llega por correo)
  *
  * Flujo de una cita: el paciente reserva → queda "pendiente" → el
  * profesional la acepta o rechaza (correo con botón o panel) → "confirmada".
@@ -72,7 +74,10 @@ const HOJAS = {
   Bloqueos: ['id', 'fecha', 'profesional', 'motivo'],
   // Horario especial de un día: reemplaza el horario semanal en esa fecha
   // (horas vacías = no atiende ese día)
-  Excepciones: ['fecha', 'profesional', 'horas', 'motivo']
+  Excepciones: ['fecha', 'profesional', 'horas', 'motivo'],
+  // Registro de consentimientos firmados (el PDF llega por correo)
+  Consentimientos: ['numero', 'fecha', 'tipo', 'paciente', 'tipoDocumento', 'documento', 'nacimiento', 'telefono', 'correo',
+                    'profesional', 'autoriza', 'firmantes', 'virtual', 'alertas', 'version', 'huella', 'estado']
 };
 
 // ------------------------------------------------------------
@@ -158,7 +163,10 @@ function doPost(e) {
     verCitaPro: verCitaPro,
     responderCita: responderCita,
     chatIA: chatIA,
-    proximasHoras: proximasHoras
+    proximasHoras: proximasHoras,
+    textosConsentimiento: textosConsentimiento,
+    consultarConsentimiento: consultarConsentimiento,
+    enviarConsentimiento: enviarConsentimiento
   };
   const privadas = {
     login: () => ({ ok: true }),
@@ -177,7 +185,9 @@ function doPost(e) {
     agregarBloqueo: agregarBloqueo,
     eliminarBloqueo: eliminarBloqueo,
     guardarExcepcion: guardarExcepcion,
-    eliminarExcepcion: eliminarExcepcion
+    eliminarExcepcion: eliminarExcepcion,
+    listarConsentimientos: listarConsentimientos,
+    anularConsentimiento: anularConsentimiento
   };
 
   try {
@@ -1397,6 +1407,428 @@ function probarIA() {
   const r = chatIA({ mensajes: [{ role: 'user', content: 'Hola, últimamente me cuesta dormir por el estrés del trabajo.' }],
                      profesionales: ['José Rafael Gómez'], horas: ['6:00 PM'] });
   Logger.log(JSON.stringify(r, null, 2));
+}
+
+// ------------------------------------------------------------
+// CONSENTIMIENTOS INFORMADOS (consentimiento.html)
+// El texto que lee la persona y el del PDF salen de aquí, para que
+// siempre sean iguales. Si cambias el texto, cambia VERSION_CONSENTIMIENTO.
+// ------------------------------------------------------------
+const VERSION_CONSENTIMIENTO = '1.0 (diciembre de 2026)';
+
+// Correo al que llegan los PDF firmados. Vacío = el Gmail dueño del script.
+const CORREO_CONSENTIMIENTOS = 'rafa-0512@hotmail.com';
+
+// Escribe aquí el número de tarjeta profesional: sale en el PDF.
+const TARJETAS_PROFESIONALES = {
+  'José Rafael Gómez': '200629',
+  'Laura Torregrosa Sanjuanelo': ''
+};
+
+// Firma escaneada del profesional. Está en un archivo aparte de Apps Script
+// ("Firma"), que no se sube a GitHub. Sin ella, la línea queda en blanco.
+function firmaProfesional(nombre) {
+  return typeof FIRMAS_PROFESIONALES === 'undefined' ? '' : FIRMAS_PROFESIONALES[nombre] || '';
+}
+
+const TIPOS_DOCUMENTO = {
+  RC: 'Registro civil', TI: 'Tarjeta de identidad', CC: 'Cédula de ciudadanía',
+  CE: 'Cédula de extranjería', PPT: 'Permiso por protección temporal', PA: 'Pasaporte'
+};
+
+const MOTIVOS_UN_PADRE = {
+  paradero: 'No se conoce el paradero del otro padre o madre',
+  fallecido: 'El otro padre o madre falleció',
+  registro: 'El menor solo tiene un padre o madre en el registro civil',
+  juez: 'Un juez le quitó o suspendió la patria potestad al otro padre o madre',
+  yafirmo: 'El otro padre o madre ya firmó su propio consentimiento en esta página',
+  despues: 'El otro padre o madre está informado(a), está de acuerdo y firmará después'
+};
+
+const ASENTIMIENTOS = {
+  si: 'Se le explicó con palabras sencillas y está de acuerdo',
+  no_comprende: 'Por su edad o condición todavía no puede comprenderlo',
+  no: 'Se le explicó y NO está de acuerdo'
+};
+
+const CONSENTIMIENTOS = {
+  menor: {
+    titulo: 'Consentimiento informado para la atención psicológica de un menor de edad',
+    secciones: [
+      { titulo: '1. En qué consiste la atención', parrafos: [
+        'La atención psicológica busca evaluar, comprender y mejorar el bienestar emocional, la conducta, el aprendizaje y las relaciones del niño, niña o adolescente. La realiza un profesional de la psicología.',
+        'Puede incluir entrevistas con el menor y con su familia, observación, juego, dibujo, pruebas psicológicas, técnicas de terapia (por ejemplo cognitivo-conductual o análisis de conducta aplicado, ABA), tareas para la casa y orientación a los padres. No incluye formular medicamentos.',
+        'El número de sesiones depende de cada caso. El profesional explicará los objetivos, el plan y los avances, y avisará si el plan cambia de forma importante.'
+      ] },
+      { titulo: '2. Beneficios, riesgos y alternativas', parrafos: [
+        'Beneficios esperados: mejor manejo de las emociones y la conducta, mejor comunicación en familia y herramientas para enfrentar dificultades. No se puede garantizar un resultado, porque depende de muchos factores, entre ellos la participación de la familia.',
+        'Riesgos posibles: hablar de temas difíciles puede producir tristeza, enojo, cansancio o ansiedad pasajera, y al comienzo algunas conductas pueden aumentar. Si esto ocurre, se debe informar al profesional.',
+        'Alternativas: consultar a otro profesional, acudir a la EPS, ser remitido a psiquiatría, pediatría u otra especialidad, o no iniciar el proceso. No recibir atención puede hacer que las dificultades continúen o aumenten.'
+      ] },
+      { titulo: '3. Quién autoriza', parrafos: [
+        'La patria potestad corresponde a ambos padres, por lo que lo indicado es que firmen los dos. Firma uno solo cuando el otro falta o se desconoce su paradero, o cuando un juez así lo decidió. Si no están los padres, firma el representante legal con el documento que lo acredita.',
+        'Quien firma declara que la información es verdadera y que tiene la facultad legal para autorizar. Si existe un desacuerdo entre los padres o una decisión de un juez, comisario o defensor de familia, debe informarlo antes de la primera sesión.'
+      ] },
+      { titulo: '4. La opinión del menor', parrafos: [
+        'El niño, niña o adolescente tiene derecho a recibir información clara para su edad, a opinar y a que su opinión se tenga en cuenta. Desde los 14 años, el adolescente también firma este documento, junto con sus padres.'
+      ] },
+      { titulo: '5. Confidencialidad y sus límites', parrafos: [
+        'Lo que se hable en consulta es confidencial y hace parte de la historia clínica. Los padres o representantes recibirán información sobre el proceso, los avances y las recomendaciones, y se respetará la intimidad del menor en los temas personales que no signifiquen un riesgo.',
+        'La confidencialidad tiene límites. El profesional debe informar a los padres o a las autoridades competentes cuando callar pueda causar un daño evidente al menor o a otra persona, por ejemplo riesgo de suicidio, maltrato, abuso o violencia, o cuando una autoridad lo solicite en los casos previstos por la ley.'
+      ] },
+      { titulo: '6. Compromisos de la familia', parrafos: [
+        'Asistir puntualmente, participar cuando se requiera, entregar información verdadera (diagnósticos, medicamentos, situaciones de riesgo) y recoger al menor a la hora acordada. La consulta no es un servicio de urgencias: ante una emergencia se debe llamar al 123, a la Línea 106 o a la Línea 192 opción 4, o ir a urgencias.'
+      ] },
+      { titulo: '7. Derecho a retirarse', parrafos: [
+        'Esta autorización es voluntaria. Puede hacer preguntas en cualquier momento y retirar el consentimiento cuando quiera, sin dar explicaciones, escribiendo al WhatsApp 300 480 4521 o a rafa-0512@hotmail.com. Retirarlo no borra la atención ya realizada.'
+      ] }
+    ],
+    leyes: [
+      'Constitución Política, artículo 44: los derechos de los niños prevalecen sobre los derechos de los demás.',
+      'Ley 1090 de 2006 (Código Deontológico del Psicólogo): artículo 2, numeral 5 (confidencialidad y sus límites); artículo 25 (entrega de información); artículo 36, literal i (no intervenir a menores sin el consentimiento del acudiente); artículo 52 (en menores de edad firma el representante legal).',
+      'Ley 1098 de 2006 (Código de la Infancia y la Adolescencia): artículo 9 (prevalencia de los derechos), artículo 14 (responsabilidad parental compartida del padre y la madre), artículo 27 (derecho a la salud) y artículo 33 (derecho a la intimidad).',
+      'Código Civil, artículo 288: la patria potestad corresponde conjuntamente a los padres; a falta de uno, la ejerce el otro.',
+      'Resolución 309 de 2025 del Ministerio de Salud: participación, asentimiento y consentimiento de niños, niñas y adolescentes.',
+      'Ley 1616 de 2013 (Salud Mental), artículo 6: derecho a la información, al consentimiento informado y a la confidencialidad.'
+    ]
+  },
+  adulto: {
+    titulo: 'Consentimiento informado para la atención psicológica de un adulto',
+    secciones: [
+      { titulo: '1. En qué consiste la atención', parrafos: [
+        'La atención psicológica busca evaluar, comprender y mejorar el bienestar emocional, la conducta y las relaciones de la persona. La realiza un profesional de la psicología.',
+        'Puede incluir entrevistas, observación, pruebas psicológicas, técnicas de terapia y tareas entre sesiones. No incluye formular medicamentos.',
+        'El número de sesiones depende de cada caso. El profesional explicará los objetivos, el plan y los avances, y avisará si el plan cambia de forma importante.'
+      ] },
+      { titulo: '2. Beneficios, riesgos y alternativas', parrafos: [
+        'Beneficios esperados: mejor manejo de las emociones, mejores relaciones y herramientas para enfrentar dificultades. No se puede garantizar un resultado, porque depende de muchos factores, entre ellos la participación de la persona.',
+        'Riesgos posibles: hablar de temas difíciles puede producir tristeza, enojo, cansancio o ansiedad pasajera. Si esto ocurre, se debe informar al profesional.',
+        'Alternativas: consultar a otro profesional, acudir a la EPS, ser remitido a psiquiatría u otra especialidad, o no iniciar el proceso. No recibir atención puede hacer que las dificultades continúen o aumenten.'
+      ] },
+      { titulo: '3. Confidencialidad y sus límites', parrafos: [
+        'Lo que se hable en consulta es confidencial y hace parte de la historia clínica.',
+        'La confidencialidad tiene límites. El profesional puede informar a un familiar o a las autoridades competentes cuando callar pueda causar un daño evidente a la persona o a otros, por ejemplo riesgo de suicidio o de violencia, o abuso de un menor, o cuando una autoridad lo solicite en los casos previstos por la ley. En terapia de pareja, familiar o de grupo, cada participante debe firmar su propio consentimiento y respetar lo que cuenten los demás.'
+      ] },
+      { titulo: '4. Compromisos', parrafos: [
+        'Asistir puntualmente y entregar información verdadera (diagnósticos, medicamentos, situaciones de riesgo). La consulta no es un servicio de urgencias: ante una emergencia se debe llamar al 123, a la Línea 106 o a la Línea 192 opción 4, o ir a urgencias.'
+      ] },
+      { titulo: '5. Derecho a retirarse', parrafos: [
+        'Esta autorización es voluntaria. Puede hacer preguntas en cualquier momento y retirar el consentimiento cuando quiera, sin dar explicaciones, escribiendo al WhatsApp 300 480 4521 o a rafa-0512@hotmail.com. Retirarlo no borra la atención ya realizada.'
+      ] }
+    ],
+    leyes: [
+      'Ley 1090 de 2006 (Código Deontológico del Psicólogo): artículo 2, numeral 5 (confidencialidad y sus límites); artículo 25 (entrega de información); artículo 36, literal i (no intervenir sin consentimiento del usuario).',
+      'Ley 1616 de 2013 (Salud Mental), artículo 6: derecho a la información, al consentimiento informado y a la confidencialidad.'
+    ]
+  }
+};
+
+// Partes iguales para menores y adultos
+const SECCIONES_COMUNES = [
+  { titulo: 'Atención virtual (telemedicina)', parrafos: [
+    'Si alguna sesión se hace por videollamada, funciona con internet y una cámara. Permite atenderse a distancia, pero puede fallar la conexión y no sirve para emergencias. Se debe usar un lugar privado y tranquilo. Aunque se toman medidas de seguridad, ningún medio digital elimina por completo el riesgo de que terceros accedan a la información. Si la llamada se corta, el profesional se comunicará por WhatsApp o teléfono. Las sesiones no se graban sin una autorización aparte.'
+  ] },
+  { titulo: 'Datos personales e historia clínica', parrafos: [
+    'Bienestar Emocional (WhatsApp 300 480 4521, rafa-0512@hotmail.com) usará los datos para prestar la atención, llevar la historia clínica, comunicarse y cumplir la ley. Los datos de salud son sensibles: nadie está obligado a autorizar su uso, pero sin ellos no es posible llevar la historia clínica que exige la atención.',
+    'El titular o su representante puede conocer, actualizar y corregir sus datos, pedir prueba de esta autorización, y solicitar que se supriman o revocarla cuando la ley no obligue a conservarlos. La historia clínica se conserva mínimo 15 años desde la última atención.'
+  ] }
+];
+
+const LEYES_COMUNES = [
+  'Ley 1581 de 2012, artículos 5 a 9, y Decreto 1377 de 2013, artículos 6 y 12 (compilados en el Decreto 1074 de 2015): datos sensibles, datos de menores de edad y autorización.',
+  'Resolución 1644 de 2026 del Ministerio de Salud, artículos 7 y 27: consentimiento en telemedicina y validez de la firma electrónica.',
+  'Resolución 839 de 2017 del Ministerio de Salud: conservación de la historia clínica.',
+  'Ley 527 de 1999, artículo 7, y Decreto 2364 de 2012: validez de la firma electrónica.'
+];
+
+const DECLARACIONES = {
+  info: 'Leí este documento (o me lo leyeron), lo entendí y pude hacer preguntas o sé a dónde escribir para hacerlas.',
+  atencion: {
+    menor: 'Autorizo de forma libre y voluntaria la atención psicológica del menor de edad, y declaro que tengo la facultad legal para hacerlo.',
+    adulto: 'Acepto de forma libre y voluntaria recibir atención psicológica.'
+  },
+  datos: {
+    menor: 'Autorizo el tratamiento de mis datos personales y los del menor de edad, incluidos sus datos de salud, para los fines explicados.',
+    adulto: 'Autorizo el tratamiento de mis datos personales, incluidos mis datos de salud, para los fines explicados.'
+  },
+  firma: 'Acepto firmar electrónicamente. La firma que hago en esta pantalla tiene el mismo valor que mi firma en papel.',
+  virtual: 'Acepto que las sesiones también puedan hacerse por videollamada. (Opcional)'
+};
+
+function textoConsentimiento(tipo) {
+  const base = CONSENTIMIENTOS[tipo];
+  const n = base.secciones.length;
+  return {
+    titulo: base.titulo,
+    secciones: base.secciones.concat(SECCIONES_COMUNES.map((s, i) => ({ titulo: (n + i + 1) + '. ' + s.titulo, parrafos: s.parrafos }))),
+    leyes: base.leyes.concat(LEYES_COMUNES),
+    declaraciones: {
+      info: DECLARACIONES.info, atencion: DECLARACIONES.atencion[tipo], datos: DECLARACIONES.datos[tipo],
+      firma: DECLARACIONES.firma, virtual: DECLARACIONES.virtual
+    }
+  };
+}
+
+function textosConsentimiento() {
+  return { ok: true, version: VERSION_CONSENTIMIENTO, documentos: TIPOS_DOCUMENTO, motivos: MOTIVOS_UN_PADRE,
+           asentimientos: ASENTIMIENTOS, textos: { menor: textoConsentimiento('menor'), adulto: textoConsentimiento('adulto') } };
+}
+
+function normalizarDocumento(valor) {
+  return texto(valor, 30).toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+function edadEnAnios(fechaNacimiento) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fechaNacimiento)) return -1;
+  const n = fechaNacimiento.split('-').map(Number);
+  const h = hoyTexto().split('-').map(Number);
+  return h[0] - n[0] - (h[1] < n[1] || (h[1] === n[1] && h[2] < n[2]) ? 1 : 0);
+}
+
+// ¿Esta persona ya firmó? Pide documento Y fecha de nacimiento para que nadie
+// pueda averiguar, solo con un número de cédula, si alguien es paciente.
+function consultarConsentimiento(d) {
+  const documento = normalizarDocumento(d.documento);
+  const tipo = d.tipo === 'menor' ? 'menor' : 'adulto';
+  if (!documento || !d.fechaNacimiento) return { ok: true, firmado: false };
+  const c = leerSiExiste('Consentimientos').filter(x => x.estado === 'firmado' && x.tipo === tipo &&
+    x.documento === documento && x.nacimiento === d.fechaNacimiento).pop();
+  return c ? { ok: true, firmado: true, fecha: c.fecha.slice(0, 10), numero: c.numero } : { ok: true, firmado: false };
+}
+
+// Solo se admite una imagen PNG en base64 (evita que se inserte código en el PDF)
+function firmaValida(firma) {
+  return typeof firma === 'string' && firma.length > 200 && firma.length < 300000 &&
+    /^data:image\/png;base64,[A-Za-z0-9+\/]+=*$/.test(firma);
+}
+
+function revisarConsentimiento(d) {
+  const tipo = d.tipo === 'menor' ? 'menor' : 'adulto';
+  const p = d.paciente || {};
+  const a = d.acepta || {};
+  const c = {
+    tipo: tipo,
+    paciente: texto(p.nombre, 120),
+    tipoDocumento: TIPOS_DOCUMENTO[p.tipoDocumento] ? p.tipoDocumento : '',
+    documento: normalizarDocumento(p.documento),
+    nacimiento: texto(p.nacimiento, 10),
+    telefono: texto(d.telefono, 30),
+    correo: texto(d.correo, 120),
+    profesional: texto(d.profesional, 120),
+    autoriza: tipo === 'adulto' ? 'paciente' : texto(d.autoriza, 20),
+    motivo: '', soporte: '', asentimiento: '', firmaMenor: '',
+    virtual: a.virtual === true,
+    dispositivo: texto(d.dispositivo, 300),
+    alertas: []
+  };
+  const error = m => ({ error: m });
+  c.edad = edadEnAnios(c.nacimiento);
+
+  if (d.version !== VERSION_CONSENTIMIENTO) return error('El texto del consentimiento se actualizó. Recarga la página y vuelve a leerlo.');
+  if (!c.paciente || !c.tipoDocumento || c.documento.length < 4) return error('Faltan los datos del paciente.');
+  if (c.edad < 0 || c.edad > 110) return error('Revisa la fecha de nacimiento.');
+  if (tipo === 'menor' && c.edad >= 18) return error('El paciente ya es mayor de edad: debe llenar el consentimiento de adultos.');
+  if (tipo === 'adulto' && c.edad < 18) return error('El paciente es menor de edad: el consentimiento lo llenan sus padres.');
+  if (!c.profesional) return error('Elige el profesional.');
+  if (c.telefono.replace(/\D/g, '').length < 7) return error('Escribe un teléfono válido.');
+  if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(c.correo)) return error('Escribe un correo válido.');
+  if (!(a.info === true && a.atencion === true && a.datos === true && a.firma === true)) return error('Faltan casillas por aceptar.');
+
+  const esperados = tipo === 'menor' && c.autoriza === 'ambos' ? 2 : 1;
+  if (tipo === 'menor' && ['ambos', 'uno', 'representante'].indexOf(c.autoriza) === -1) return error('Indica quién autoriza la atención.');
+  c.firmantes = (Array.isArray(d.firmantes) ? d.firmantes : []).slice(0, esperados).map(f => ({
+    nombre: tipo === 'adulto' ? c.paciente : texto(f && f.nombre, 120),
+    tipoDocumento: tipo === 'adulto' ? c.tipoDocumento : (TIPOS_DOCUMENTO[f && f.tipoDocumento] ? f.tipoDocumento : ''),
+    documento: tipo === 'adulto' ? c.documento : normalizarDocumento(f && f.documento),
+    parentesco: tipo === 'adulto' ? 'Paciente' : texto(f && f.parentesco, 60),
+    firma: f && f.firma
+  }));
+  if (c.firmantes.length !== esperados) return error('Faltan firmas.');
+  if (c.firmantes.some(f => !f.nombre || !f.tipoDocumento || f.documento.length < 4 || !f.parentesco)) return error('Faltan los datos de quien firma.');
+  if (c.firmantes.some(f => !firmaValida(f.firma))) return error('Falta una firma.');
+
+  if (tipo === 'menor') {
+    if (c.firmantes.some(f => f.documento === c.documento)) return error('El documento de quien firma no puede ser el mismo del menor.');
+    if (esperados === 2 && c.firmantes[0].documento === c.firmantes[1].documento) return error('Los dos padres no pueden tener el mismo documento.');
+    if (c.autoriza === 'uno') {
+      if (!MOTIVOS_UN_PADRE[d.motivo]) return error('Indica por qué firma uno solo de los padres.');
+      c.motivo = d.motivo;
+      if (d.motivo === 'despues') c.alertas.push('Falta la firma del otro padre o madre. Pídela antes de atender.');
+      if (d.motivo === 'juez') c.alertas.push('Pide copia de la decisión del juez y guárdala en la historia clínica.');
+    }
+    if (c.autoriza === 'representante') {
+      c.soporte = texto(d.soporte, 200);
+      if (!c.soporte) return error('Indica el documento que acredita al representante legal.');
+      c.alertas.push('Pide copia del documento que acredita al representante legal: ' + c.soporte);
+    }
+    if (!ASENTIMIENTOS[d.asentimiento]) return error('Indica la opinión del menor.');
+    c.asentimiento = d.asentimiento;
+    if (firmaValida(d.firmaMenor) && d.asentimiento === 'si') c.firmaMenor = d.firmaMenor;
+    if (c.edad >= 14 && d.asentimiento === 'si' && !c.firmaMenor) return error('Desde los 14 años también debe firmar el adolescente.');
+    if (d.asentimiento === 'no') c.alertas.push('El menor NO está de acuerdo con la atención. Habla con él o ella y con su familia antes de empezar.');
+    if (c.edad >= 14 && d.asentimiento === 'no_comprende') c.alertas.push('Tiene 14 años o más y no firmó: registra en la historia clínica por qué no puede comprender.');
+  }
+  return { datos: c };
+}
+
+function enviarConsentimiento(d) {
+  const revisado = revisarConsentimiento(d);
+  if (revisado.error) return { ok: false, error: revisado.error };
+  const c = revisado.datos;
+
+  return conBloqueo(() => {
+    hoja('Consentimientos');   // si falta la hoja, avisa antes de enviar nada
+    c.numero = 'C-' + ('00000' + (leer('Consentimientos').length + 1)).slice(-5);
+    c.fecha = ahora();
+    const pdf = pdfConsentimiento(c, true);
+    const huella = sha256(pdf.getBytes());
+
+    // El correo al profesional es la copia que se conserva: si falla, no se da por firmado
+    try {
+      correoConsentimiento(c, pdf, huella);
+    } catch (err) {
+      console.log('Consentimiento sin enviar: ' + err);
+      return { ok: false, error: 'No se pudo enviar el correo con el consentimiento. No cierres la página e intenta de nuevo en unos minutos.' };
+    }
+
+    agregar('Consentimientos', [{
+      numero: c.numero, fecha: c.fecha, tipo: c.tipo, paciente: c.paciente, tipoDocumento: c.tipoDocumento, documento: c.documento,
+      nacimiento: c.nacimiento, telefono: c.telefono, correo: c.correo, profesional: c.profesional, autoriza: c.autoriza,
+      firmantes: c.firmantes.map(f => f.nombre + ' (' + f.parentesco + ', ' + f.tipoDocumento + ' ' + f.documento + ')').join(' · '),
+      virtual: c.virtual ? 'si' : 'no', alertas: c.alertas.join(' '), version: VERSION_CONSENTIMIENTO, huella: huella, estado: 'firmado'
+    }]);
+
+    // La copia de la familia y la descarga NO llevan la firma escaneada del profesional
+    const pdfFamilia = pdfConsentimiento(c, false);
+    let copia = true;
+    try { copiaConsentimiento(c, pdfFamilia); } catch (err) { copia = false; console.log('Copia sin enviar: ' + err); }
+    return { ok: true, numero: c.numero, copia: copia, nombre: pdfFamilia.getName(), base64: Utilities.base64Encode(pdfFamilia.getBytes()) };
+  });
+}
+
+function sha256(bytes) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes)
+    .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+
+// conFirma = true solo para el PDF que llega al correo del profesional
+function pdfConsentimiento(c, conFirma) {
+  const t = textoConsentimiento(c.tipo);
+  const e = escaparHtml;
+  const titulo = s => '<div style="font-weight:bold;color:#1a4a6b;margin:12px 0 3px">' + e(s) + '</div>';
+  const fila = (a, b) => '<tr><td style="padding:3px 12px 3px 0;color:#5a7184;width:170px;vertical-align:top">' + a + '</td><td style="padding:3px 0"><strong>' + e(b) + '</strong></td></tr>';
+  const doc = x => TIPOS_DOCUMENTO[x.tipoDocumento] + ' ' + x.documento;
+  const firma = (img, nombre, detalle, ancho) =>
+    '<td style="width:50%;padding:8px 16px 8px 0;vertical-align:bottom">' +
+    (img ? '<img src="' + img + '" width="' + (ancho || 210) + '" height="70">' : '<div style="height:70px"></div>') +
+    '<div style="border-top:1px solid #1e2b3a;padding-top:4px"><strong>' + e(nombre) + '</strong><br>' + e(detalle) + '</div></td>';
+
+  const firmas = c.firmantes.map(f => firma(f.firma, f.nombre, f.parentesco + ' · ' + doc(f)));
+  if (c.firmaMenor) firmas.push(firma(c.firmaMenor, c.paciente, 'Paciente menor de edad (' + c.edad + ' años) · ' + doc(c)));
+  const tp = TARJETAS_PROFESIONALES[c.profesional];
+  const firmaPro = firmaProfesional(c.profesional);
+  firmas.push(firma(conFirma ? firmaPro : '', c.profesional, 'Profesional · Tarjeta profesional: ' + (tp || '____________________') +
+    (firmaPro && !conFirma ? ' · Firma en el original que conserva el profesional' : ''), 187));
+  let filasFirmas = '';
+  for (let i = 0; i < firmas.length; i += 2) {
+    filasFirmas += '<tr style="page-break-inside:avoid">' + firmas[i] + (firmas[i + 1] || '<td></td>') + '</tr>';
+  }
+
+  const autorizan = { ambos: 'Ambos padres', uno: 'Uno de los padres', representante: 'Representante legal' };
+  const dec = t.declaraciones;
+  const html =
+    '<html><body style="font-family:Arial,sans-serif;color:#1e2b3a;font-size:11px;line-height:1.45;margin:30px">' +
+    '<table style="width:100%;border-collapse:collapse;font-size:11px"><tr>' +
+    '<td style="width:60px;vertical-align:top"><img src="' + LOGO_PNG + '" width="50" height="50"></td>' +
+    '<td style="vertical-align:top"><div style="font-size:19px;font-weight:bold;color:#1a4a6b">Bienestar Emocional</div>' +
+    '<div style="color:#5a7184">Atención psicológica profesional · Colombia<br>Tel. 300 480 4521 · rafa-0512@hotmail.com</div></td>' +
+    '<td style="text-align:right;vertical-align:top">N.º <strong>' + c.numero + '</strong><br>' + e(c.fecha) + ' (hora de Colombia)</td></tr></table>' +
+    '<hr style="border:none;border-top:3px solid #3cb6a0;margin:12px 0">' +
+    '<div style="font-size:15px;font-weight:bold;text-align:center;color:#1a4a6b;margin-bottom:10px">' + e(t.titulo) + '</div>' +
+
+    titulo('Datos') + '<table style="border-collapse:collapse;font-size:11px;width:100%">' +
+    fila('Paciente', c.paciente) + fila('Documento', doc(c)) +
+    fila('Fecha de nacimiento', fechaCorta(c.nacimiento) + ' (' + c.edad + ' años)') +
+    (c.tipo === 'menor'
+      ? fila('Autoriza', autorizan[c.autoriza] + ': ' + c.firmantes.map(f => f.nombre + ' (' + f.parentesco + ')').join(' y ')) +
+        (c.motivo ? fila('Por qué firma uno solo', MOTIVOS_UN_PADRE[c.motivo]) : '') +
+        (c.soporte ? fila('Documento que lo acredita', c.soporte) : '') +
+        fila('Opinión del menor', ASENTIMIENTOS[c.asentimiento])
+      : '') +
+    fila('Contacto', c.telefono + ' · ' + c.correo) + fila('Profesional', c.profesional) + '</table>' +
+
+    t.secciones.map(s => titulo(s.titulo) + s.parrafos.map(p => '<div style="margin-bottom:4px;text-align:justify">' + e(p) + '</div>').join('')).join('') +
+    titulo('Pagos y cancelaciones') + listaHtml(POLITICAS) +
+    titulo('Sustento legal') + listaHtml(t.leyes) +
+    titulo('Declaraciones aceptadas') +
+    listaHtml([dec.info, dec.atencion, dec.datos, dec.firma].map(x => 'SÍ. ' + x)
+      .concat((c.virtual ? 'SÍ. ' : 'NO. ') + dec.virtual.replace(' (Opcional)', ''))) +
+
+    titulo('Firmas') + '<table style="width:100%;border-collapse:collapse;font-size:11px">' + filasFirmas + '</table>' +
+    '<div style="margin-top:16px;font-size:9px;color:#5a7184;border-top:1px solid #dde6ee;padding-top:6px">' +
+    'Firmado electrónicamente el ' + e(c.fecha) + ' (hora de Colombia) en ' + SITIO_URL + 'consentimiento.html · Versión del texto: ' + VERSION_CONSENTIMIENTO +
+    ' · Dispositivo: ' + e(c.dispositivo) + '</div></body></html>';
+
+  const nombre = c.paciente.replace(/[\\\/:*?"<>|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return Utilities.newBlob(html, 'text/html', 'consentimiento.html').getAs('application/pdf')
+    .setName('Consentimiento - ' + nombre + (c.tipo === 'menor' ? ' (menor de edad)' : '') + ' - ' + c.numero + '.pdf');
+}
+
+function fechaCorta(fecha) {
+  return String(fecha).split('-').reverse().join('/');
+}
+
+// Correo para el profesional, con el nombre del paciente en el asunto y el PDF adjunto
+function correoConsentimiento(c, pdf, huella) {
+  const e = escaparHtml;
+  MailApp.sendEmail({
+    to: CORREO_CONSENTIMIENTOS || Session.getEffectiveUser().getEmail(),
+    replyTo: c.correo,
+    subject: 'Consentimiento firmado: ' + c.paciente.replace(/[\r\n]+/g, ' ') +
+      (c.tipo === 'menor' ? ' - Atención para menor de edad' : ' - Adulto') + (c.alertas.length ? ' (revisar)' : ''),
+    htmlBody:
+      '<div style="font-family:Arial,sans-serif;max-width:560px;color:#1e2b3a">' +
+      '<h2 style="color:#1a4a6b">Consentimiento firmado</h2>' +
+      '<p><strong>Paciente:</strong> ' + e(c.paciente) + ' (' + c.edad + ' años)<br>' +
+      '<strong>Documento:</strong> ' + e(TIPOS_DOCUMENTO[c.tipoDocumento] + ' ' + c.documento) + '<br>' +
+      '<strong>Firma:</strong> ' + e(c.firmantes.map(f => f.nombre + ' (' + f.parentesco + ')').join(' y ')) + '<br>' +
+      '<strong>Contacto:</strong> ' + e(c.telefono + ' · ' + c.correo) + '<br>' +
+      '<strong>Profesional:</strong> ' + e(c.profesional) + '<br>' +
+      '<strong>Videollamada:</strong> ' + (c.virtual ? 'sí autoriza' : 'NO autoriza') + '</p>' +
+      (c.alertas.length ? '<div style="background:#fff4d6;padding:10px 14px;border-radius:8px"><strong>⚠️ Antes de atender:</strong>' + listaHtml(c.alertas) + '</div>' : '') +
+      '<p>El PDF firmado va adjunto. <strong>Guárdalo en la historia clínica.</strong></p>' +
+      '<p style="font-size:11px;color:#5a7184">N.º ' + c.numero + ' · Huella SHA-256 del PDF (sirve para comprobar que no fue modificado): ' + huella + '</p></div>',
+    attachments: [pdf],
+    name: 'Bienestar Emocional'
+  });
+}
+
+function copiaConsentimiento(c, pdf) {
+  MailApp.sendEmail({
+    to: c.correo,
+    subject: 'Copia de tu consentimiento informado - Bienestar Emocional',
+    htmlBody: '<div style="font-family:Arial,sans-serif;max-width:560px;color:#1e2b3a"><h2 style="color:#1a4a6b">Recibimos tu consentimiento</h2>' +
+      '<p>Adjuntamos tu copia en PDF. Solo se firma una vez: no tienes que llenarlo de nuevo en las próximas sesiones.</p>' +
+      '<p>Puedes retirar tu autorización o hacer preguntas escribiendo al WhatsApp 300 480 4521.</p></div>',
+    attachments: [pdf],
+    name: 'Bienestar Emocional'
+  });
+}
+
+function listarConsentimientos() {
+  return { ok: true, consentimientos: leerSiExiste('Consentimientos').reverse() };
+}
+
+// Anula un consentimiento (la persona lo retiró o debe firmarse otra vez)
+function anularConsentimiento(d) {
+  return conBloqueo(() => {
+    const todos = leer('Consentimientos');
+    const c = todos.find(x => x.numero === d.numero);
+    if (!c) return { ok: false, error: 'Consentimiento no encontrado.' };
+    c.estado = 'anulado';
+    reescribir('Consentimientos', todos);
+    return { ok: true };
+  });
 }
 
 // ------------------------------------------------------------

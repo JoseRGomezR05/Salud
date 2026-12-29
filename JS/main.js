@@ -235,7 +235,6 @@ if (pagina('agendas')) (function () {
     const dateInput = document.getElementById('date');
     const selectedServices = new Set();
     let selectedProfessional = null;
-    let selectedProfessionalPhone = null;
 
     // Configurar las restricciones de fecha
     function configureDateInput() {
@@ -320,7 +319,6 @@ if (pagina('agendas')) (function () {
             card.classList.add('selected');
             selectedProfessional = card.querySelector('h3').textContent;
             quitarAviso(submitButton);
-            selectedProfessionalPhone = card.dataset.phone;
             updateSubmitButtonState();
             updateServicesSummary();
             checkTimeAvailability();
@@ -491,7 +489,7 @@ if (pagina('agendas')) (function () {
         e.preventDefault();
 
         // Validar que se haya seleccionado un profesional
-        if (!selectedProfessional || !selectedProfessionalPhone) {
+        if (!selectedProfessional) {
             mostrarAviso(submitButton, 'Por favor selecciona un profesional antes de continuar.');
             return;
         }
@@ -513,8 +511,7 @@ if (pagina('agendas')) (function () {
         };
 
         // Generar mensaje y URL de WhatsApp
-        const telefonoProfesional = selectedProfessionalPhone;
-        const urlWhatsApp = numero => `https://wa.me/${telefonoProfesional}?text=${generateWhatsAppMessage(formData, numero)}`;
+        const urlWhatsApp = numero => `https://wa.me/${WHATSAPP_RESERVAS}?text=${generateWhatsAppMessage(formData, numero)}`;
         const whatsappUrl = urlWhatsApp('');
 
         const citaReservada = {
@@ -562,7 +559,6 @@ if (pagina('agendas')) (function () {
             professionalCards.forEach(card => card.classList.remove('selected'));
             selectedServices.clear();
             selectedProfessional = null;
-            selectedProfessionalPhone = null;
             updateSubmitButtonState();
             updateServicesSummary();
             checkTimeAvailability();
@@ -1217,7 +1213,7 @@ if (pagina('pagos')) (function () {
 // PRUEBA PSICOLÓGICA (prueba.html?p=<clave>)
 // ============================================================
 // Las preguntas de cada prueba están en JS/pruebas-datos.js.
-if (pagina('prueba') && !pagina('dibujo') && !pagina('evaluacion') && !pagina('cita') && !pagina('responder')) (function () {
+if (pagina('prueba') && !pagina('dibujo') && !pagina('evaluacion') && !pagina('cita') && !pagina('responder') && !pagina('consentimiento')) (function () {
     const clave = new URLSearchParams(location.search).get('p');
     const prueba = (typeof PRUEBAS !== 'undefined' && Object.prototype.hasOwnProperty.call(PRUEBAS, clave))
         ? PRUEBAS[clave] : null;
@@ -2110,11 +2106,12 @@ if (pagina('panel')) (function () {
     // ---------- Pestañas ----------
     function mostrarTab(nombre) {
         document.querySelectorAll('.panel-tab-btn').forEach(b => b.classList.toggle('activo', b.dataset.tab === nombre));
-        ['empresas', 'informe', 'resumen', 'citas', 'disponibilidad'].forEach(t => {
+        ['empresas', 'informe', 'resumen', 'citas', 'consentimientos', 'disponibilidad'].forEach(t => {
             $('tab' + t.charAt(0).toUpperCase() + t.slice(1)).hidden = t !== nombre;
         });
         if (nombre === 'empresas') cargarEmpresas();
         if (nombre === 'citas') cargarCitas();
+        if (nombre === 'consentimientos') cargarConsentimientos();
         if (nombre === 'resumen') cargarResumen();
         if (nombre === 'disponibilidad') cargarDisponibilidad();
     }
@@ -2371,6 +2368,71 @@ if (pagina('panel')) (function () {
 
     let citas = [];
 
+    // ========== CONSENTIMIENTOS ==========
+    let consentimientos = null;
+    const soloNumeros = t => String(t || '').replace(/\D/g, '');
+    const enlaceConsentimiento = tipo => SITIO_URL + 'consentimiento.html' + (tipo ? '?tipo=' + tipo : '');
+
+    function whatsappConsentimiento(telefono, tipo, nombre) {
+        let numero = soloNumeros(telefono);
+        if (numero.length === 10) numero = '57' + numero;
+        return `https://wa.me/${numero}?text=` + encodeURIComponent(
+            `Hola${nombre ? ' ' + nombre.split(' ')[0] : ''}, te escribimos de Bienestar Emocional. Antes de la primera sesión necesitamos el consentimiento informado` +
+            (tipo === 'menor' ? ' para la atención del menor de edad, firmado por la mamá, el papá o los dos' : '') +
+            `. Se llena y se firma en línea, una sola vez:\n${enlaceConsentimiento(tipo)}`);
+    }
+
+    // Consentimientos firmados con el mismo celular o correo de la cita
+    function consentimientosDe(cita) {
+        const tel = soloNumeros(cita.telefono).slice(-10);
+        const correo = String(cita.correo).trim().toLowerCase();
+        return (consentimientos || []).filter(c => c.estado === 'firmado' &&
+            ((tel.length >= 7 && soloNumeros(c.telefono).slice(-10) === tel) || (correo && c.correo.toLowerCase() === correo)));
+    }
+
+    async function cargarConsentimientos() {
+        try { consentimientos = (await api('listarConsentimientos')).consentimientos; } catch (e) { return; }
+        pintarConsentimientos();
+    }
+
+    function pintarConsentimientos() {
+        const buscado = $('consBuscar').value.trim().toLowerCase();
+        const lista = (consentimientos || []).filter(c => !buscado ||
+            [c.paciente, c.documento, c.telefono, c.firmantes, c.numero].join(' ').toLowerCase().includes(buscado));
+        $('listaConsentimientos').innerHTML = lista.map(c => `
+            <article class="panel-item">
+                <div class="panel-item-info">
+                    <h3>${esc(c.paciente)}
+                        <span class="panel-badge ${c.estado === 'firmado' ? 'ok' : 'gris'}">${esc(c.estado)}</span>
+                        <span class="panel-badge azul">${c.tipo === 'menor' ? '🧒 Menor de edad' : '🧑 Adulto'}</span></h3>
+                    <p>${esc(c.tipoDocumento)} ${esc(c.documento)} · N.º ${esc(c.numero)} · ${esc(c.fecha)} · con ${esc(c.profesional)}</p>
+                    <p>Firma: ${esc(c.firmantes)}</p>
+                    <p>📞 ${esc(c.telefono)} · ✉️ ${esc(c.correo)} · 🎥 ${c.virtual === 'si' ? 'autoriza videollamada' : 'NO autoriza videollamada'}</p>
+                    ${c.alertas ? `<p class="panel-mensaje">⚠️ ${esc(c.alertas)}</p>` : ''}
+                </div>
+                <div class="panel-item-acciones">
+                    ${c.estado === 'firmado' ? `<button type="button" class="panel-btn panel-btn-peligro" data-anular="${esc(c.numero)}">✕ Anular</button>` : ''}
+                </div>
+            </article>`).join('') || `<p class="panel-vacio">${buscado ? 'No hay resultados.' : 'Todavía no hay consentimientos firmados.'}</p>`;
+    }
+
+    $('consBuscar').addEventListener('input', pintarConsentimientos);
+    $('consRecargar').addEventListener('click', cargarConsentimientos);
+    $('listaConsentimientos').addEventListener('click', async e => {
+        const boton = e.target.closest('[data-anular]');
+        if (!boton || !confirm('¿Anular este consentimiento? Úsalo si la persona lo retiró o debe firmarlo otra vez.')) return;
+        try { await api('anularConsentimiento', { numero: boton.dataset.anular }); await cargarConsentimientos(); } catch (err) { /* mensaje mostrado */ }
+    });
+    document.querySelectorAll('[data-pedir]').forEach(b => b.addEventListener('click', () => {
+        if (soloNumeros($('consTel').value).length < 10) return estado('⚠️ Escribe el celular (10 dígitos).', 'error');
+        estado('');
+        window.open(whatsappConsentimiento($('consTel').value, b.dataset.pedir), '_blank', 'noopener');
+    }));
+    document.querySelectorAll('[data-copiar]').forEach(b => b.addEventListener('click', async () => {
+        const enlace = enlaceConsentimiento(b.dataset.copiar);
+        try { await navigator.clipboard.writeText(enlace); estado('✓ Enlace copiado.', 'ok'); } catch (e) { prompt('Copia el enlace:', enlace); }
+    }));
+
     function aMinutos(hora) {
         const m = String(hora).match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
         if (!m) return 0;
@@ -2383,7 +2445,10 @@ if (pagina('panel')) (function () {
     }
 
     async function cargarCitas() {
+        // Si Codigo.gs aún no se ha actualizado, la lista de consentimientos queda en null
+        const pedidos = llamarAPI('listarConsentimientos', { clave }).then(r => r.ok ? r.consentimientos : null).catch(() => null);
         try { citas = (await api('listarCitas')).citas; } catch (e) { return; }
+        consentimientos = await pedidos;
         pintarCitas();
     }
 
@@ -2411,6 +2476,7 @@ if (pagina('panel')) (function () {
             const telefono = String(c.telefono).replace(/\D/g, '');
             const clase = { pendiente: 'leve', confirmada: 'ok', atendida: 'azul' }[c.estado] || 'gris';
             const activa = c.estado === 'pendiente' || c.estado === 'confirmada';
+            const firmados = consentimientosDe(c);
             const textoWhatsApp = c.estado === 'confirmada'
                 ? `Hola ${c.nombre.split(' ')[0]}, te confirmamos tu cita N.º ${c.numero || c.id} el ${fechaLarga(c.fecha)} a las ${c.hora} con ${c.profesional}. ` +
                   (c.pago === 'pagado' ? '¡Te esperamos!' : `Recuerda realizar el pago de ${pesosCOP(c.valor)} antes de 12 horas de la cita y enviarnos el comprobante.`)
@@ -2426,6 +2492,8 @@ if (pagina('panel')) (function () {
                     <p><strong>${esc(c.nombre)}</strong> con ${esc(c.profesional)} · ${esc(c.duracion)} min${c.numero ? ' · N.º ' + esc(c.numero) : ''} · ${c.modalidad === 'virtual' ? '🎥 Virtual' : '🏥 Presencial'}</p>
                     <p>${esc(c.servicios)}${Number(c.valor) ? ' · <strong>' + pesosCOP(c.valor) + '</strong>' : ''}</p>
                     <p>📞 ${esc(c.telefono)} · ✉️ ${esc(c.correo)}</p>
+                    ${firmados.length ? `<p>📝 Consentimiento firmado: ${firmados.map(f => esc(f.paciente) + (f.tipo === 'menor' ? ' (menor)' : '') + (f.alertas ? ' ⚠️ ' + esc(f.alertas) : '')).join(' · ')}</p>`
+                        : consentimientos && activa ? '<p>📝 <strong>Sin consentimiento</strong> con este celular o correo</p>' : ''}
                     ${c.mensaje ? `<p class="panel-mensaje">💭 ${esc(c.mensaje)}</p>` : ''}
                     ${c.nota ? `<p class="panel-mensaje">📝 ${esc(c.nota)}</p>` : ''}
                     ${Number(c.penalizacion) ? `<p><strong>Penalización:</strong> ${pesosCOP(c.penalizacion)}</p>` : ''}
@@ -2436,6 +2504,7 @@ if (pagina('panel')) (function () {
                         <button type="button" class="panel-btn panel-btn-peligro" data-responder="rechazar">❌ Rechazar</button>` : ''}
                     ${c.modalidad === 'virtual' && c.estado === 'confirmada' ? `<a class="panel-btn panel-btn-principal" target="_blank" rel="noopener" href="${esc(enlaceVideollamada(c))}">🎥 Videollamada</a>` : ''}
                     ${telefono ? `<a class="panel-btn" target="_blank" rel="noopener" href="https://wa.me/${telefono}?text=${encodeURIComponent(textoWhatsApp)}">📱 WhatsApp</a>` : ''}
+                    ${activa && telefono && consentimientos && !firmados.length ? `<a class="panel-btn" target="_blank" rel="noopener" href="${esc(whatsappConsentimiento(c.telefono, '', c.nombre))}">📝 Pedir consentimiento</a>` : ''}
                     ${activa ? `<button type="button" class="panel-btn" data-pago="${c.pago === 'pagado' ? 'pendiente' : 'pagado'}">${c.pago === 'pagado' ? '↺ Quitar pago' : '💳 Marcar pagada'}</button>` : ''}
                     ${c.estado === 'confirmada' ? `
                         <button type="button" class="panel-btn" data-estado="atendida">✓ Atendida</button>
@@ -3116,4 +3185,316 @@ if (pagina('responder')) (async function () {
     $('respAceptar').addEventListener('click', () => responder('aceptar'));
     $('respRechazar').addEventListener('click', () => responder('rechazar'));
     cargar();
+})();
+
+
+// ============================================================
+// CONSENTIMIENTO INFORMADO (consentimiento.html)
+// ============================================================
+// Los textos y las leyes vienen de apps-script/Codigo.gs, que también
+// crea el PDF: así lo que se lee y lo que se firma es siempre lo mismo.
+if (pagina('consentimiento')) (function () {
+    const $ = id => document.getElementById(id);
+    const DOCS_MENOR = ['RC', 'TI', 'CE', 'PPT', 'PA'];
+    const DOCS_ADULTO = ['CC', 'CE', 'PPT', 'PA'];
+    let datos = null;        // textos del servidor
+    let tipo = '';
+    let firmantes = [];      // bloques de firma visibles
+    let firmaMenor = null;
+    let repetir = false;     // la persona pidió llenarlo de nuevo
+    let pdf = null;
+
+    const mensaje = (el, texto) => { el.textContent = texto || ''; el.hidden = !texto; };
+    const sinConexion = e => /fetch/i.test(e.message) ? 'No se pudo conectar. Revisa tu internet e intenta de nuevo.' : e.message;
+    const opciones = (claves, textos, vacio) => (vacio ? `<option value="">${esc(vacio)}</option>` : '') +
+        claves.map(k => `<option value="${esc(k)}">${esc(textos ? textos[k] : k)}</option>`).join('');
+    const elegido = nombre => (document.querySelector(`input[name="${nombre}"]:checked`) || {}).value || '';
+
+    function edad() {
+        const [a, m, d] = $('consNacimiento').value.split('-').map(Number);
+        if (!a) return -1;
+        const h = new Date();
+        return h.getFullYear() - a - (h.getMonth() + 1 < m || (h.getMonth() + 1 === m && h.getDate() < d) ? 1 : 0);
+    }
+
+    // ---------- Cuadro para firmar con el dedo o el mouse ----------
+    function crearFirma(contenedor, etiqueta) {
+        const caja = document.createElement('div');
+        caja.className = 'cons-firma';
+        caja.innerHTML = `<p class="cons-firma-titulo">${esc(etiqueta)}</p>
+            <canvas width="600" height="200" role="img" aria-label="${esc(etiqueta)}"></canvas>
+            <button type="button" class="cons-btn cons-btn-chico">🗑️ Borrar firma</button>`;
+        contenedor.appendChild(caja);
+        const lienzo = caja.querySelector('canvas');
+        const ctx = lienzo.getContext('2d');
+        let largo = 0;
+        let previo = null;
+
+        function limpiar() {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+            ctx.strokeStyle = '#10243a';
+            ctx.lineWidth = 4;
+            ctx.lineCap = ctx.lineJoin = 'round';
+            largo = 0;
+        }
+        const punto = e => {
+            const r = lienzo.getBoundingClientRect();
+            return [(e.clientX - r.left) / r.width * lienzo.width, (e.clientY - r.top) / r.height * lienzo.height];
+        };
+        lienzo.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            lienzo.setPointerCapture(e.pointerId);
+            previo = punto(e);
+            quitarAviso(lienzo);
+        });
+        lienzo.addEventListener('pointermove', e => {
+            if (!previo) return;
+            const p = punto(e);
+            ctx.beginPath();
+            ctx.moveTo(...previo);
+            ctx.lineTo(...p);
+            ctx.stroke();
+            largo += Math.hypot(p[0] - previo[0], p[1] - previo[1]);
+            previo = p;
+        });
+        ['pointerup', 'pointercancel'].forEach(t => lienzo.addEventListener(t, () => { previo = null; }));
+        caja.querySelector('button').addEventListener('click', limpiar);
+        limpiar();
+        return { lienzo, lista: () => largo > 120, imagen: () => lienzo.toDataURL('image/png') };
+    }
+
+    // ---------- Formulario según el tipo ----------
+    function elegirTipo(nuevo) {
+        tipo = nuevo;
+        repetir = false;
+        const menor = tipo === 'menor';
+        const t = datos.textos[tipo];
+        document.querySelectorAll('.cons-opcion').forEach(b => b.setAttribute('aria-pressed', b.dataset.tipo === tipo));
+        $('consForm').reset();
+        $('consForm').querySelectorAll('.campo-error').forEach(quitarAviso);
+        $('consTituloPaciente').textContent = menor ? 'Datos del menor de edad' : 'Tus datos';
+        $('consTipoDoc').innerHTML = opciones(menor ? DOCS_MENOR : DOCS_ADULTO, datos.documentos, 'Elige');
+        $('consAutoriza').hidden = $('consOpinion').hidden = !menor;
+        $('consTituloTexto').textContent = t.titulo;
+        $('consTexto').innerHTML = t.secciones.map(s =>
+            `<h4>${esc(s.titulo)}</h4>` + s.parrafos.map(p => `<p>${esc(p)}</p>`).join('')).join('') +
+            `<h4>Pagos y cancelaciones</h4><ul>${POLITICAS.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`;
+        $('consTexto').scrollTop = 0;
+        $('consLeyes').innerHTML = t.leyes.map(l => `<li>${esc(l)}</li>`).join('');
+        $('consDeclaraciones').innerHTML = ['info', 'atencion', 'datos', 'firma', 'virtual'].map(k =>
+            `<label class="consentimiento"><input type="checkbox" id="consAcepta-${k}"><span>${esc(t.declaraciones[k])}</span></label>`).join('');
+        $('consDeclaraciones').querySelectorAll('input').forEach(c =>
+            c.addEventListener('change', () => quitarAviso(c.closest('label'))));
+        mensaje($('consError'), '');
+        $('consYaFirmado').hidden = true;
+        $('consResto').hidden = false;
+        $('consListo').hidden = true;
+        $('consForm').hidden = false;
+        pintarFirmantes();
+        pintarOpinion();
+    }
+
+    function pintarFirmantes() {
+        const quien = elegido('consQuien');
+        $('consGrupoMotivo').hidden = quien !== 'uno';
+        $('consGrupoSoporte').hidden = quien !== 'representante';
+        const cont = $('consFirmas');
+        cont.innerHTML = '';
+        firmantes = [];
+        if (tipo === 'adulto') {
+            firmantes.push({ firma: crearFirma(cont, 'Tu firma: hazla con el dedo o el mouse') });
+            return;
+        }
+        if (!quien) return;
+        const parentescos = quien === 'representante' ? ['Tutor(a) o curador(a)', 'Abuelo(a) con custodia legal', 'Familiar con custodia legal', 'Defensor(a) de familia', 'Otro representante legal'] : ['Madre', 'Padre'];
+        for (let i = 0; i < (quien === 'ambos' ? 2 : 1); i++) {
+            const bloque = document.createElement('div');
+            bloque.className = 'patient-info-section';
+            bloque.innerHTML = `
+                <h3>${quien === 'ambos' ? (i ? 'Segundo padre o madre' : 'Primer padre o madre') : 'Datos y firma de quien autoriza'}</h3>
+                <div class="cons-fila">
+                    <div class="form-group"><label for="consF${i}Nombre">Nombre completo *</label><input type="text" id="consF${i}Nombre" maxlength="120"></div>
+                    <div class="form-group"><label for="consF${i}Parentesco">Parentesco *</label><select id="consF${i}Parentesco">${opciones(parentescos, null, 'Elige')}</select></div>
+                </div>
+                <div class="cons-fila">
+                    <div class="form-group"><label for="consF${i}Tipo">Tipo de documento *</label><select id="consF${i}Tipo">${opciones(DOCS_ADULTO.concat('TI'), datos.documentos)}</select></div>
+                    <div class="form-group"><label for="consF${i}Doc">Número *</label><input type="text" id="consF${i}Doc" maxlength="30" autocomplete="off"></div>
+                </div>`;
+            cont.appendChild(bloque);
+            firmantes.push({
+                nombre: $(`consF${i}Nombre`), parentesco: $(`consF${i}Parentesco`), tipoDocumento: $(`consF${i}Tipo`), documento: $(`consF${i}Doc`),
+                firma: crearFirma(bloque, 'Firma: hazla con el dedo o el mouse')
+            });
+        }
+    }
+
+    // Desde los 14 años también firma el adolescente
+    function pintarOpinion() {
+        const mostrar = tipo === 'menor' && elegido('consAsentimiento') === 'si' && edad() >= 14;
+        if (mostrar && !firmaMenor) firmaMenor = crearFirma($('consFirmaMenor'), 'Firma del adolescente (obligatoria desde los 14 años)');
+        if (!mostrar) { $('consFirmaMenor').innerHTML = ''; firmaMenor = null; }
+        $('consFirmaMenor').hidden = !mostrar;
+    }
+
+    // ---------- ¿Ya firmó? ----------
+    let consulta = 0;
+    async function revisarSiFirmo() {
+        const documento = $('consDocumento').value.trim();
+        const fechaNacimiento = $('consNacimiento').value;
+        const turno = ++consulta;
+        if (repetir || !documento || !fechaNacimiento) return;
+        try {
+            const r = await llamarAPI('consultarConsentimiento', { tipo, documento, fechaNacimiento });
+            if (turno !== consulta || repetir) return;
+            $('consYaFirmado').hidden = !r.firmado;
+            $('consResto').hidden = !!r.firmado;
+            if (r.firmado) $('consYaDetalle').textContent = `el ${r.fecha.split('-').reverse().join('/')} (N.º ${r.numero})`;
+        } catch (e) { /* sin conexión: se puede seguir llenando */ }
+    }
+
+    // ---------- Validar y enviar ----------
+    function validar() {
+        let primero = null;
+        const revisar = (campo, falla, texto) => {
+            if (falla) { mostrarAviso(campo, texto); primero = primero || campo; } else quitarAviso(campo);
+        };
+        const lleno = (campo, texto = 'Este dato es obligatorio.') => revisar(campo, !campo.value.trim(), texto);
+        const menor = tipo === 'menor';
+
+        lleno($('consNombre'));
+        lleno($('consTipoDoc'));
+        revisar($('consDocumento'), $('consDocumento').value.replace(/[^a-z0-9]/gi, '').length < 4, 'Escribe el número de documento.');
+        const e = edad();
+        revisar($('consNacimiento'), e < 0 || e > 110 || (menor ? e >= 18 : e < 18),
+            e < 0 || e > 110 ? 'Revisa la fecha de nacimiento.'
+                : menor ? 'Ya es mayor de edad: elige arriba «Atención para adultos».' : 'Es menor de edad: elige arriba «Atención para menor de edad».');
+        revisar($('consTelefono'), $('consTelefono').value.replace(/\D/g, '').length < 7, 'Escribe un celular válido.');
+        revisar($('consCorreo'), !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test($('consCorreo').value.trim()), 'Escribe un correo válido.');
+        lleno($('consProfesional'), 'Elige el profesional.');
+
+        if (menor) {
+            const quien = elegido('consQuien');
+            revisar($('consQuien'), !quien, 'Indica quién autoriza.');
+            if (quien === 'uno') lleno($('consMotivo'), 'Elige el motivo.');
+            if (quien === 'representante') lleno($('consSoporte'));
+            revisar($('consAsentimiento'), !elegido('consAsentimiento'), 'Elige una opción.');
+            if (firmaMenor) revisar(firmaMenor.lienzo, !firmaMenor.lista(), 'Falta la firma del adolescente.');
+        }
+        ['info', 'atencion', 'datos', 'firma'].forEach(k =>
+            revisar($('consAcepta-' + k).closest('label'), !$('consAcepta-' + k).checked, 'Marca esta casilla para continuar.'));
+
+        const limpio = campo => campo.value.replace(/[^a-z0-9]/gi, '').toUpperCase();
+        firmantes.forEach((f, i) => {
+            if (f.nombre) {
+                lleno(f.nombre);
+                lleno(f.parentesco, 'Elige el parentesco.');
+                const doc = limpio(f.documento);
+                revisar(f.documento, doc.length < 4 || doc === limpio($('consDocumento')) || (i > 0 && doc === limpio(firmantes[0].documento)),
+                    doc.length < 4 ? 'Escribe el número de documento.' : 'Este documento ya se usó para otra persona.');
+            }
+            revisar(f.firma.lienzo, !f.firma.lista(), 'Falta la firma.');
+        });
+        if (primero) primero.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return !primero;
+    }
+
+    $('consForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        mensaje($('consError'), '');
+        if (!validar()) return mensaje($('consError'), 'Faltan datos: revisa los campos marcados en rojo.');
+        const boton = $('consEnviar');
+        boton.disabled = true;
+        boton.textContent = 'Enviando... no cierres la página';
+        const acepta = {};
+        ['info', 'atencion', 'datos', 'firma', 'virtual'].forEach(k => { acepta[k] = $('consAcepta-' + k).checked; });
+        try {
+            const r = await llamarAPI('enviarConsentimiento', {
+                tipo, version: datos.version, acepta,
+                paciente: { nombre: $('consNombre').value, tipoDocumento: $('consTipoDoc').value, documento: $('consDocumento').value, nacimiento: $('consNacimiento').value },
+                telefono: $('consTelefono').value, correo: $('consCorreo').value.trim(), profesional: $('consProfesional').value,
+                autoriza: elegido('consQuien'), motivo: $('consMotivo').value, soporte: $('consSoporte').value,
+                asentimiento: elegido('consAsentimiento'), firmaMenor: firmaMenor ? firmaMenor.imagen() : '',
+                firmantes: firmantes.map(f => ({
+                    nombre: f.nombre ? f.nombre.value : '', parentesco: f.parentesco ? f.parentesco.value : '',
+                    tipoDocumento: f.tipoDocumento ? f.tipoDocumento.value : '', documento: f.documento ? f.documento.value : '',
+                    firma: f.firma.imagen()
+                })),
+                dispositivo: navigator.userAgent
+            });
+            if (!r.ok) throw new Error(r.error || 'No se pudo enviar.');
+            const bytes = Uint8Array.from(atob(r.base64), c => c.charCodeAt(0));
+            pdf = new File([bytes], r.nombre, { type: 'application/pdf' });
+            $('consNumero').textContent = r.numero;
+            $('consCopia').textContent = r.copia ? 'Te enviamos una copia en PDF a tu correo.' : 'No pudimos enviarte la copia por correo: descárgala aquí.';
+            $('consForm').hidden = $('consOpciones').hidden = true;
+            $('consListo').hidden = false;
+            $('consListo').scrollIntoView({ block: 'center' });
+        } catch (error) {
+            mensaje($('consError'), '⚠️ ' + sinConexion(error) + ' Tus datos siguen en la página.');
+        } finally {
+            boton.disabled = false;
+            boton.textContent = '✍️ Firmar y enviar';
+        }
+    });
+
+    // ---------- PDF: descargar o compartir ----------
+    function descargarPdf() {
+        const enlace = document.createElement('a');
+        enlace.href = URL.createObjectURL(pdf);
+        enlace.download = pdf.name;
+        document.body.appendChild(enlace);
+        enlace.click();
+        enlace.remove();
+        setTimeout(() => URL.revokeObjectURL(enlace.href), 10000);
+    }
+    $('consDescargar').addEventListener('click', descargarPdf);
+    $('consWhatsApp').addEventListener('click', async () => {
+        // En celulares se comparte el archivo; WhatsApp no permite adjuntarlo desde un enlace
+        if (navigator.canShare && navigator.canShare({ files: [pdf] })) {
+            try { await navigator.share({ files: [pdf], title: pdf.name }); return; }
+            catch (e) { if (e.name === 'AbortError') return; }
+        }
+        descargarPdf();
+        mensaje($('consNotaWhatsApp'), 'Se descargó el PDF. Adjúntalo con el clip 📎 en la conversación de WhatsApp que se abrió.');
+        window.open('https://wa.me/573004804521?text=' + encodeURIComponent(
+            `Hola, ya firmé el consentimiento informado N.º ${$('consNumero').textContent} de ${$('consNombre').value.trim()}. Adjunto el PDF.`), '_blank');
+    });
+
+    // ---------- Eventos ----------
+    document.querySelectorAll('.cons-opcion').forEach(b => b.addEventListener('click', () => {
+        if (!datos || b.dataset.tipo === tipo) return;
+        elegirTipo(b.dataset.tipo);
+        $('consForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    $('consQuien').addEventListener('change', () => { quitarAviso($('consQuien')); pintarFirmantes(); });
+    $('consAsentimiento').addEventListener('change', () => { quitarAviso($('consAsentimiento')); pintarOpinion(); });
+    $('consNacimiento').addEventListener('change', () => { pintarOpinion(); revisarSiFirmo(); });
+    $('consDocumento').addEventListener('change', revisarSiFirmo);
+    $('consOtraVez').addEventListener('click', () => {
+        repetir = true;
+        $('consYaFirmado').hidden = true;
+        $('consResto').hidden = false;
+    });
+    $('consForm').addEventListener('input', e => { if (e.target.matches('input:not([type=checkbox]):not([type=radio]), select')) quitarAviso(e.target); });
+
+    // ---------- Inicio ----------
+    (async function () {
+        if (!apiActiva()) return mensaje($('consMensaje'), 'La base de datos no está configurada.');
+        mensaje($('consMensaje'), 'Cargando el consentimiento...');
+        try {
+            const r = await llamarAPI('textosConsentimiento');
+            if (!r.ok) throw new Error('El consentimiento en línea todavía no está activado. Escríbenos por WhatsApp.');
+            datos = r;
+        } catch (e) {
+            return mensaje($('consMensaje'), '⚠️ ' + sinConexion(e));
+        }
+        mensaje($('consMensaje'), '');
+        $('consProfesional').innerHTML = opciones(PROFESIONALES, null, 'Elige');
+        $('consMotivo').innerHTML = opciones(Object.keys(datos.motivos), datos.motivos, 'Elige');
+        $('consAsentimiento').innerHTML = Object.keys(datos.asentimientos).map(k =>
+            `<label><input type="radio" name="consAsentimiento" value="${k}"> <span>${esc(datos.asentimientos[k])}</span></label>`).join('');
+        const pedido = new URLSearchParams(location.search).get('tipo');
+        if (pedido === 'menor' || pedido === 'adulto') elegirTipo(pedido);
+    })();
 })();
