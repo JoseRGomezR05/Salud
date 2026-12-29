@@ -2256,6 +2256,7 @@ margin-top: 10px;
 }
 
 :where(.pg-agendas) .service-card h3 {
+    padding: 0 22px; /* que el título no quede bajo el círculo */
     color: #333;
     margin-bottom: 10px;
 }

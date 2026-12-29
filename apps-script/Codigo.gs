@@ -1162,7 +1162,7 @@ const SISTEMA_IA = [
   '- "bajo": malestar leve o preguntas generales con algo de malestar.',
   '- "ninguno": preguntas informativas.',
   '',
-  'Servicios y precios (pesos colombianos): Terapia Individual 60 min $100.000; Terapia de Pareja 90 min $100.000; Terapia Familiar 90 min $120.000; Terapias Grupales 60 min $120.000; Evaluación Psicológica 120 min $150.000; Terapias Online 60 min $80.000; Psicoterapia 90 min $120.000; Terapia ABA 60 min $60.000.',
+  'Servicios y precios (pesos colombianos): Terapia Individual 60 min $100.000; Terapia de Pareja 90 min $100.000; Terapia Familiar 90 min $120.000; Terapias Grupales 60 min $120.000; Evaluación Psicológica 120 min $150.000; Terapias Online 60 min $80.000; Psicoterapia 90 min $120.000; Terapia ABA 60 min $60.000; Primera Consulta de Orientación 45 min $60.000; Evaluación Infantil y del Desarrollo 60 a 90 min $150.000; Orientación a Padres y Pautas de Crianza 45 min $100.000; Atención en Consumo de Sustancias 45 min $100.000; Informe Psicológico 45 min $80.000 (el informe requiere una evaluación previa).',
   'Profesionales: José Rafael Gómez, psicólogo clínico (terapia individual, de pareja y familiar). Laura Torregrosa Sanjuanelo, psicóloga clínica (terapia infantil y juvenil, trastornos de ansiedad).',
   'Atención presencial y virtual por videollamada. Las citas se agendan en la página "Agendar Cita". No inventes horarios: la página muestra las horas libres.',
   'El consultorio también ofrece pruebas psicológicas de orientación en la sección "Pruebas" (PHQ-9, GAD-7, estrés, sueño, autoestima, entre otras).',
