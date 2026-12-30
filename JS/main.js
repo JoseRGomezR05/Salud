@@ -10,6 +10,134 @@ function pagina(nombre) {
     return document.body.classList.contains('pg-' + nombre);
 }
 
+// Servicios tal como están en las tarjetas de Agendas.html, que es el único
+// lugar donde se escriben nombres, precios y duraciones.
+async function serviciosDeAgenda() {
+    const r = await fetch('Agendas.html', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('No se pudo leer la agenda: ' + r.status);
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    return [...doc.querySelectorAll('.service-card')].map(card => ({
+        id: card.dataset.id,
+        para: (card.dataset.para || '').split(' ').filter(Boolean),
+        nombre: card.querySelector('h3').textContent.trim(),
+        descripcion: card.querySelector('p').textContent.trim(),
+        duracion: card.querySelector('.service-duration').textContent.trim(),
+        precio: card.querySelector('.price').textContent.trim()
+    }));
+}
+
+// ============================================================
+// INICIO (index.html): categorías del mes y servicios destacados del día
+// ============================================================
+if (pagina('inicio')) (async function () {
+    const GRUPOS = {
+        ninos: { nombre: 'Niños', imagen: 'pedriatra' },
+        adolescentes: { nombre: 'Adolescentes', imagen: 'Neurologo' },
+        adultos: { nombre: 'Adultos', imagen: 'psicologo' },
+        mayores: { nombre: 'Adulto mayor', imagen: 'medico' },
+        empresas: { nombre: 'Empresas y colegios', imagen: 'profesionales' }
+    };
+    const GENERALES = ['psiquiatra', 'psicologo', 'Neurologo'];   // sirven para cualquier servicio
+    const claves = Object.keys(GRUPOS);
+
+    // Tres categorías distintas y un servicio de cada una. Cambia cada mes.
+    function elegirDelMes(servicios, anio, mes) {
+        const n = anio * 12 + mes;
+        const elegidos = [];
+        for (let j = 0; j < 3; j++) {
+            const grupo = claves[(n + j) % claves.length];
+            const lista = servicios.filter(s => s.para.includes(grupo) && !elegidos.some(e => e.servicio === s));
+            if (lista.length) elegidos.push({ grupo, servicio: lista[n % lista.length] });
+        }
+        return elegidos;
+    }
+
+    // Tres servicios separados en la lista, para que sean variados. Cambia cada día.
+    function elegirDelDia(servicios, dia) {
+        const salto = Math.floor(servicios.length / 3);
+        return salto ? [0, 1, 2].map(j => servicios[(dia + j * salto) % servicios.length]) : servicios;
+    }
+
+    // Imagen según el público del servicio, sin repetir dentro de la misma sección
+    function imagenPara(s, usadas) {
+        const propias = s.para.length <= 2 ? s.para.map(g => GRUPOS[g] && GRUPOS[g].imagen).filter(Boolean) : [];
+        const imagen = [...propias, ...GENERALES].find(x => !usadas.has(x)) || GENERALES[0];
+        usadas.add(imagen);
+        return imagen;
+    }
+
+    function crear(etiqueta, clase, texto) {
+        const e = document.createElement(etiqueta);
+        e.className = clase;
+        if (texto) e.textContent = texto;
+        return e;
+    }
+
+    function enlace(s, clase, contenido) {
+        const a = crear('a', clase, typeof contenido === 'string' ? contenido : '');
+        a.href = 'Agendas.html?servicio=' + encodeURIComponent(s.id);
+        if (typeof contenido !== 'string') a.appendChild(contenido);
+        return a;
+    }
+
+    function foto(nombre, alt, clase) {
+        const img = crear('img', clase);
+        img.src = 'img/' + nombre + '.jpeg';
+        img.alt = alt;
+        return img;
+    }
+
+    const zonaMes = document.getElementById('categoriasMes');
+    const zonaDia = document.getElementById('serviciosDia');
+    try {
+        const servicios = await serviciosDeAgenda();
+        // Fecha de Colombia, sin importar dónde esté el visitante
+        const [anio, mes, dia] = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' })
+            .format(new Date()).split('-').map(Number);
+        const fecha = new Date(anio, mes - 1, dia);
+        const numeroDia = Math.floor(Date.UTC(anio, mes - 1, dia) / 86400000);
+
+        const delMes = elegirDelMes(servicios, anio, mes - 1);
+        document.getElementById('textoMes').textContent =
+            'Nuestra selección de ' + fecha.toLocaleDateString('es-CO', { month: 'long' }) + '.';
+        delMes.forEach(({ grupo, servicio: s }) => {
+            const col = crear('div', 'col-12 col-md-4 p-5 mt-3 text-center');
+            col.append(
+                enlace(s, '', foto(GRUPOS[grupo].imagen, GRUPOS[grupo].nombre, 'rounded-circle img-fluid border')),
+                crear('p', 'inicio-categoria mt-3', GRUPOS[grupo].nombre),
+                crear('h5', 'mb-3', s.nombre),
+                crear('p', 'inicio-precio', s.precio),
+                enlace(s, 'btn btn-success', 'Agendar'));
+            zonaMes.appendChild(col);
+        });
+
+        const usadas = new Set();
+        const restantes = servicios.filter(s => !delMes.some(e => e.servicio === s));
+        document.getElementById('textoDia').textContent =
+            'Hoy, ' + fecha.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }) + ', destacamos:';
+        elegirDelDia(restantes, numeroDia).forEach(s => {
+            const col = crear('div', 'col-12 col-md-4 mb-4');
+            const tarjeta = crear('div', 'card h-100');
+            const cuerpo = crear('div', 'card-body');
+            cuerpo.append(
+                crear('p', 'inicio-precio', s.precio),
+                crear('h5', 'mb-3', s.nombre),
+                crear('p', '', s.descripcion),
+                crear('p', 'inicio-duracion', s.duracion),
+                enlace(s, 'btn btn-success', 'Agendar'));
+            tarjeta.append(enlace(s, '', foto(imagenPara(s, usadas), s.nombre, 'card-img-top')), cuerpo);
+            col.appendChild(tarjeta);
+            zonaDia.appendChild(col);
+        });
+    } catch (error) {
+        // Sin conexión (o abriendo el archivo sin servidor): queda el botón "Ver todos los servicios"
+        console.warn('No se pudieron cargar los servicios de la agenda:', error);
+        zonaMes.closest('section').hidden = true;
+        zonaDia.hidden = true;
+        document.getElementById('textoDia').textContent = 'Conoce nuestros servicios en la agenda.';
+    }
+})();
+
 // ============================================================
 // COMÚN: menú, página activa y año (todas las páginas)
 // ============================================================
@@ -386,6 +514,19 @@ if (pagina('agendas')) (function () {
     filtros.forEach(b => b.addEventListener('click', () => filtrarServicios(b.dataset.filtro)));
     const grupoInicial = new URLSearchParams(location.search).get('para');
     if ([...filtros].some(b => b.dataset.filtro === grupoInicial)) filtrarServicios(grupoInicial);
+
+    // Agendas.html?servicio=16 (enlaces de la página de inicio) abre con ese servicio marcado
+    const idInicial = new URLSearchParams(location.search).get('servicio');
+    const cardInicial = [...serviceCards].find(card => card.dataset.id === idInicial);
+    if (cardInicial) setTimeout(() => {
+        if (!cardInicial.classList.contains('selected')) cardInicial.click();
+        const nota = document.createElement('p');
+        nota.className = 'servicio-elegido';
+        nota.textContent = `Servicio elegido: ${cardInicial.querySelector('h3').textContent} (${cardInicial.querySelector('.price').textContent}). Ahora selecciona tu profesional.`;
+        document.querySelector('.professionals-section h2').after(nota);
+        // La nota se quita cuando ya eligió profesional o cambió los servicios
+        [...professionalCards, ...serviceCards].forEach(card => card.addEventListener('click', () => nota.remove()));
+    }, 0);
 
     // Actualizar estado del botón según la selección
     function updateSubmitButtonState() {
@@ -1887,6 +2028,14 @@ if (pagina('organizaciones')) (function () {
 
     mostrarPlan(planActual);
     aplicarPlanAlFormulario(planActual);
+
+    // Los precios "Desde" se toman de la agenda; si no carga, quedan los escritos en la página
+    serviciosDeAgenda().then(servicios => {
+        document.querySelectorAll('.org-precio[data-servicio]').forEach(p => {
+            const s = servicios.find(x => x.id === p.dataset.servicio);
+            if (s) p.textContent = 'Desde ' + s.precio;
+        });
+    }).catch(error => console.warn(error));
 })();
 
 

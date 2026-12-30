@@ -104,101 +104,29 @@
     </a>
 </div>
 <!-- fin carrusel -->
+    <!-- Las dos secciones se llenan solas desde JS/main.js con los servicios,
+         precios y duraciones de Agendas.html. No hay que escribirlos aquí. -->
     <section class="container py-5">
         <div class="row text-center pt-3">
             <div class="col-lg-6 m-auto">
                 <h1 class="h1">Categorías del mes</h1>
-                <p>
-                    Estos son los servicios con mayor demanda del mes.
-                </p>
+                <p id="textoMes">Una selección de nuestros servicios que cambia cada mes.</p>
             </div>
         </div>
-        <div class="row">
-            <div class="col-12 col-md-4 p-5 mt-3">
-                <a href="#"><img src="img/pedriatra.jpeg" alt="Valoración infantil" class="rounded-circle img-fluid border"> </a>
-                <h5 class="text-center mt-3 mb-3">Valoración a niños con necesidades distintas</h5>
-                <p class="text-center"><a class="btn btn-success" href="Agendas.html">Adquirir servicio</a></p>
-            </div>
-
-            <div class="col-12 col-md-4 p-5 mt-3">
-                <a href="#"><img src="img/psicologo.jpeg" alt="Depresión" class="rounded-circle img-fluid border"> </a>
-                <h5 class="text-center mt-3 mb-3">Depresión</h5>
-                <p class="text-center"><a class="btn btn-success" href="Agendas.html">Adquirir servicio</a></p>
-            </div>
-
-            <div class="col-12 col-md-4 p-5 mt-3">
-                <a href="#"><img src="img/psiquiatra.jpeg" alt="Ansiedad" class="rounded-circle img-fluid border"> </a>
-                <h5 class="text-center mt-3 mb-3">Ansiedad</h5>
-                <p class="text-center"><a class="btn btn-success" href="Agendas.html">Adquirir servicio</a></p>
-            </div>
-        </div>
-<!--nuevo codigo-->
+        <div class="row inicio-servicios" id="categoriasMes"></div>
     </section>
-        <section class="bg-light">
-            <div class="container py-5">
-                <div class="row text-center py-3">
-                    <div class="col-lg-6 m-auto">
-                        <h1 class="h1">Servicios Destacados</h1>
-                        <p>
-                            Los servicios destacados del mes son:
-                        </p>
-                    </div>
+    <section class="bg-light">
+        <div class="container py-5">
+            <div class="row text-center py-3">
+                <div class="col-lg-6 m-auto">
+                    <h1 class="h1">Servicios Destacados</h1>
+                    <p id="textoDia">Cada día destacamos servicios diferentes.</p>
                 </div>
             </div>
-            <div class="row">
-                <div class="col-12 col-md-4 mb-4">
-                    <div class="card h-100">
-                        <a href="#">
-                            <img src="img/psiquiatra.jpeg" alt="Psicoterapia" class="card-img-top">
-                        </a>
-                        <div class="card-body">
-                            <ul class="list-unstyled d-flex justify-content-between">
-                                <li class="text-muted text-right">$100.000 - $120.000</li>
-                            </ul>
-                            <p>
-                                Psicoterapia
-                            </p>
-                            <p class="text-muted">Vistas (93)</p>
-                        </div>
-
-                    </div>
-                </div>
-                <div class="col-12 col-md-4 mb-4">
-                    <div class="card h-100">
-                        <a href="#">
-                            <img src="img/medico.jpeg" alt="Terapia online" class="card-img-top">
-                        </a>
-                        <div class="card-body">
-                            <ul class="list-unstyled d-flex justify-content-between">
-                                <li class="text-muted text-right">$90.000</li>
-                            </ul>
-                            <p>
-                                Terapia Online
-                            </p>
-                            <p class="text-muted">Vistas (54)</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12 col-md-4 mb-4">
-                    <div class="card h-100">
-                        <a href="#">
-                            <img src="img/psicologo.jpeg" alt="Evaluación psicológica" class="card-img-top">
-                        </a>
-                        <div class="card-body">
-                            <ul class="list-unstyled d-flex justify-content-between">
-                                <li class="text-muted text-right">$120.000 - $150.000</li>
-                            </ul>
-                            <p>
-                                Evaluación Psicológica
-                            </p>
-                            <p class="text-muted">Vistas (30)</p>
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-
-        </section>
+            <div class="row inicio-servicios" id="serviciosDia"></div>
+            <p class="text-center mt-3"><a class="btn btn-success" href="Agendas.html">Ver todos los servicios y precios</a></p>
+        </div>
+    </section>
         <footer class="site-footer">
         <div class="site-footer-inner">
             <div>

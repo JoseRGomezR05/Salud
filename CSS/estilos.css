@@ -151,6 +151,12 @@ body:where(.pg-inicio) {
     min-height: 44px;
 }
 
+/* Servicios que vienen de la agenda */
+:where(.pg-inicio) .inicio-servicios { min-height: 420px; }
+:where(.pg-inicio) .inicio-servicios .inicio-categoria { color: var(--text-muted); margin-bottom: 0.25rem; }
+:where(.pg-inicio) .inicio-servicios .inicio-precio { color: var(--primary); font-weight: 700; font-size: 1.2rem; }
+:where(.pg-inicio) .inicio-servicios .inicio-duracion { color: var(--text-muted); }
+
 /*
 
 TemplateMo 559 Zay Shop
@@ -2223,6 +2229,18 @@ margin-top: 10px;
     font-style: italic;
     margin-top: 10px;
     }
+
+/* Aviso al llegar desde la página de inicio */
+:where(.pg-agendas) .servicio-elegido {
+    max-width: 700px;
+    margin: 0 auto 1.5rem;
+    padding: 12px 18px;
+    border-radius: 8px;
+    background: #e8f7f5;
+    color: var(--primary);
+    font-weight: 600;
+    text-align: center;
+}
 
 /* Filtro por edad */
 :where(.pg-agendas) .filtro-servicios {
