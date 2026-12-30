@@ -369,6 +369,24 @@ if (pagina('agendas')) (function () {
         card.setAttribute('title', 'Haz clic para seleccionar este servicio');
     });
 
+    // Filtro por edad: muestra solo los servicios del grupo elegido.
+    // Los servicios ya marcados siguen en el resumen aunque queden ocultos.
+    // Agendas.html?para=empresas abre la página con el filtro puesto.
+    const filtros = document.querySelectorAll('.filtro-btn');
+    function filtrarServicios(grupo) {
+        filtros.forEach(b => {
+            const activo = b.dataset.filtro === grupo;
+            b.classList.toggle('activo', activo);
+            b.setAttribute('aria-pressed', activo);
+        });
+        serviceCards.forEach(card => {
+            card.hidden = grupo !== '' && !card.dataset.para.split(' ').includes(grupo);
+        });
+    }
+    filtros.forEach(b => b.addEventListener('click', () => filtrarServicios(b.dataset.filtro)));
+    const grupoInicial = new URLSearchParams(location.search).get('para');
+    if ([...filtros].some(b => b.dataset.filtro === grupoInicial)) filtrarServicios(grupoInicial);
+
     // Actualizar estado del botón según la selección
     function updateSubmitButtonState() {
         const isDateSelected = dateInput.value !== '';

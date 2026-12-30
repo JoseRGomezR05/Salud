@@ -58,84 +58,206 @@
                 <p>Encuentra el apoyo profesional que necesitas</p>
                 <p class="instructions">Selecciona los servicios que te interesan tocando las tarjetas</p>
             </header>
+            <div class="filtro-servicios" role="group" aria-label="¿Para quién es la atención?">
+                <button type="button" class="filtro-btn activo" data-filtro="" aria-pressed="true">Todos</button>
+                <button type="button" class="filtro-btn" data-filtro="ninos" aria-pressed="false">Niños</button>
+                <button type="button" class="filtro-btn" data-filtro="adolescentes" aria-pressed="false">Adolescentes</button>
+                <button type="button" class="filtro-btn" data-filtro="adultos" aria-pressed="false">Adultos</button>
+                <button type="button" class="filtro-btn" data-filtro="mayores" aria-pressed="false">Adulto mayor</button>
+                <button type="button" class="filtro-btn" data-filtro="empresas" aria-pressed="false">Empresas y colegios</button>
+            </div>
             <div class="services-grid">
-                <div class="service-card" data-id="1" data-price="100000" data-duration="60">
+                <div class="service-card" data-id="1" data-para="adolescentes adultos mayores" data-price="100000" data-duration="60">
                     <h3>Terapia Individual</h3>
                     <p>Sesiones personalizadas para abordar necesidades específicas</p>
                     <p class="service-duration">Duración: 60 minutos</p>
                     <span class="price">$100.000</span>
                 </div>
-                <div class="service-card" data-id="2" data-price="100000" data-duration="90">
+                <div class="service-card" data-id="2" data-para="adultos mayores" data-price="130000" data-duration="90">
                     <h3>Terapia de Pareja</h3>
                     <p>Mejora tu relación con asesoramiento profesional</p>
                     <p class="service-duration">Duración: 90 minutos</p>
-                    <span class="price">$100.000</span>
+                    <span class="price">$130.000</span>
                 </div>
-                <div class="service-card" data-id="3" data-price="120000" data-duration="90">
+                <div class="service-card" data-id="3" data-para="ninos adolescentes adultos mayores" data-price="120000" data-duration="90">
                     <h3>Terapia Familiar</h3>
                     <p>Resolución de conflictos y mejora de la dinámica familiar</p>
                     <p class="service-duration">Duración: 90 minutos</p>
                     <span class="price">$120.000</span>
                 </div>
-                <div class="service-card" data-id="4" data-price="120000" data-duration="60">
+                <div class="service-card" data-id="4" data-para="adolescentes adultos" data-price="120000" data-duration="60">
                     <h3>Terapias Grupales</h3>
                     <p>Tratar problemas emocionales, adicciones, psicoeducación y conciencia de enfermedad</p>
                     <p class="service-duration">Duración: 60 minutos</p>
                     <span class="price">$120.000</span>
                 </div>
-                <div class="service-card" data-id="5" data-price="150000" data-duration="120">
+                <div class="service-card" data-id="5" data-para="adolescentes adultos mayores" data-price="150000" data-duration="120">
                     <h3>Evaluación Psicológica</h3>
                     <p>Evaluación completa para diagnóstico de trastornos emocionales y del comportamiento</p>
                     <p class="service-duration">Duración: 120 minutos</p>
                     <span class="price">$150.000</span>
                 </div>
-                <div class="service-card" data-id="6" data-price="90000" data-duration="60">
+                <div class="service-card" data-id="6" data-para="ninos adolescentes adultos mayores" data-price="90000" data-duration="60">
                     <h3>Terapias Online</h3>
                     <p>Todo tipo de terapia en formato virtual</p>
                     <p class="service-duration">Duración: 60 minutos</p>
                     <span class="price">$90.000</span>
                 </div>
-                <div class="service-card" data-id="7" data-price="120000" data-duration="90">
+                <div class="service-card" data-id="7" data-para="adolescentes adultos mayores" data-price="120000" data-duration="90">
                     <h3>Psicoterapia</h3>
                     <p>Diagnóstico completo de la salud mental</p>
                     <p class="service-duration">Duración: 90 minutos</p>
                     <span class="price">$120.000</span>
                 </div>
-                <div class="service-card" data-id="8" data-price="60000" data-duration="60">
+                <div class="service-card" data-id="8" data-para="ninos adolescentes" data-price="60000" data-duration="60">
                     <h3>Terapia ABA</h3>
                     <p>Tratamiento de comportamiento aplicado</p>
                     <p class="service-duration">Duración: 60 minutos</p>
                     <span class="price">$60.000</span>
                 </div>
-                <div class="service-card" data-id="9" data-price="80000" data-duration="45">
+                <div class="service-card" data-id="9" data-para="ninos adolescentes adultos mayores" data-price="80000" data-duration="45">
                     <h3>Primera Consulta de Orientación</h3>
                     <p>Conversamos sobre lo que necesitas y te orientamos hacia el servicio adecuado</p>
                     <p class="service-duration">Duración: 45 minutos</p>
                     <span class="price">$80.000</span>
                 </div>
-                <div class="service-card" data-id="10" data-price="150000" data-duration="90">
+                <div class="service-card" data-id="10" data-para="ninos" data-price="150000" data-duration="90">
                     <h3>Evaluación Infantil y del Desarrollo</h3>
                     <p>Atención, conducta, lenguaje o aprendizaje. Incluye entrevista a los padres, informe y devolución</p>
                     <p class="service-duration">Duración: 60 a 90 minutos</p>
                     <span class="price">$150.000</span>
                 </div>
-                <div class="service-card" data-id="11" data-price="100000" data-duration="45">
+                <div class="service-card" data-id="11" data-para="ninos adolescentes" data-price="100000" data-duration="45">
                     <h3>Orientación a Padres y Pautas de Crianza</h3>
                     <p>Manejo de berrinches, límites, uso de pantallas y cambios en la familia</p>
                     <p class="service-duration">Duración: 45 minutos</p>
                     <span class="price">$100.000</span>
                 </div>
-                <div class="service-card" data-id="12" data-price="100000" data-duration="45">
+                <div class="service-card" data-id="12" data-para="adolescentes adultos" data-price="100000" data-duration="45">
                     <h3>Atención en Consumo de Sustancias</h3>
                     <p>Acompañamiento a la persona y orientación a su familia</p>
                     <p class="service-duration">Duración: 45 minutos</p>
                     <span class="price">$100.000</span>
                 </div>
-                <div class="service-card" data-id="13" data-price="80000" data-duration="45">
+                <div class="service-card" data-id="13" data-para="ninos adolescentes adultos mayores" data-price="80000" data-duration="45">
                     <h3>Informe Psicológico</h3>
                     <p>Para colegio, EPS o remisión. Requiere una evaluación previa con nosotros</p>
                     <p class="service-duration">Duración: 45 minutos</p>
                     <span class="price">$80.000</span>
+                </div>
+                <div class="service-card" data-id="14" data-para="ninos" data-price="50000" data-duration="60">
+                    <h3>Habilidades Sociales y Emocionales en Grupo</h3>
+                    <p>Grupo de niños para aprender a convivir y manejar sus emociones. El precio es por niño</p>
+                    <p class="service-duration">Duración: 60 minutos</p>
+                    <span class="price">$50.000 por niño</span>
+                </div>
+                <div class="service-card" data-id="15" data-para="ninos adolescentes" data-price="90000" data-duration="45">
+                    <h3>Dificultades Escolares y Acoso Escolar</h3>
+                    <p>Apoyo ante bajo rendimiento, problemas de conducta o bullying</p>
+                    <p class="service-duration">Duración: 45 minutos</p>
+                    <span class="price">$90.000</span>
+                </div>
+                <div class="service-card" data-id="16" data-para="ninos adolescentes" data-price="90000" data-duration="60">
+                    <h3>Terapia ABA en Casa o Colegio</h3>
+                    <p>Trabajamos en el lugar donde está el niño. El transporte se cobra aparte. Escribe la dirección en el mensaje adicional</p>
+                    <p class="service-duration">Duración: 60 minutos</p>
+                    <span class="price">$90.000 + transporte</span>
+                </div>
+                <div class="service-card" data-id="17" data-para="adolescentes" data-price="100000" data-duration="60">
+                    <h3>Terapia para Adolescentes</h3>
+                    <p>Un espacio de confianza para hablar de emociones, familia, amigos y autoestima</p>
+                    <p class="service-duration">Duración: 60 minutos</p>
+                    <span class="price">$100.000</span>
+                </div>
+                <div class="service-card" data-id="18" data-para="adolescentes" data-price="280000" data-duration="60">
+                    <h3>Orientación Vocacional</h3>
+                    <p>3 sesiones e informe para elegir carrera. Aquí agendas la primera; las otras se acuerdan contigo. La penalización por cancelar tarde es sobre una sola sesión</p>
+                    <p class="service-duration">Duración: 3 sesiones de 60 minutos</p>
+                    <span class="price">$280.000</span>
+                </div>
+                <div class="service-card" data-id="19" data-para="adolescentes" data-price="110000" data-duration="60">
+                    <h3>Prevención de Consumo y Autolesiones con la Familia</h3>
+                    <p>Orientación al adolescente y a su familia. Si hay peligro inmediato, llama al 123</p>
+                    <p class="service-duration">Duración: 60 minutos</p>
+                    <span class="price">$110.000</span>
+                </div>
+                <div class="service-card" data-id="20" data-para="adultos" data-price="100000" data-duration="60">
+                    <h3>Ansiedad y Ataques de Pánico</h3>
+                    <p>Aprende a entender y manejar los síntomas</p>
+                    <p class="service-duration">Duración: 60 minutos</p>
+                    <span class="price">$100.000</span>
+                </div>
+                <div class="service-card" data-id="21" data-para="adultos mayores" data-price="100000" data-duration="60">
+                    <h3>Depresión y Duelo</h3>
+                    <p>Acompañamiento en la tristeza profunda y las pérdidas</p>
+                    <p class="service-duration">Duración: 60 minutos</p>
+                    <span class="price">$100.000</span>
+                </div>
+                <div class="service-card" data-id="22" data-para="adultos" data-price="110000" data-duration="60">
+                    <h3>Seguimiento tras Hospitalización Psiquiátrica</h3>
+                    <p>Apoyo psicológico al volver a casa. No reemplaza los controles con psiquiatría</p>
+                    <p class="service-duration">Duración: 60 minutos</p>
+                    <span class="price">$110.000</span>
+                </div>
+                <div class="service-card" data-id="23" data-para="adolescentes adultos mayores" data-price="360000" data-duration="60">
+                    <h3>Paquete de 4 Sesiones</h3>
+                    <p>Terapia individual a $90.000 por sesión. Aquí agendas la primera; las otras se acuerdan contigo. La penalización por cancelar tarde es sobre una sola sesión</p>
+                    <p class="service-duration">Duración: 4 sesiones de 60 minutos</p>
+                    <span class="price">$360.000</span>
+                </div>
+                <div class="service-card" data-id="24" data-para="mayores" data-price="100000" data-duration="60">
+                    <h3>Terapia para Adulto Mayor</h3>
+                    <p>Acompañamiento en los cambios, la soledad y las pérdidas de esta etapa</p>
+                    <p class="service-duration">Duración: 60 minutos</p>
+                    <span class="price">$100.000</span>
+                </div>
+                <div class="service-card" data-id="25" data-para="mayores" data-price="130000" data-duration="60">
+                    <h3>Visita a Domicilio</h3>
+                    <p>Atención en casa para el adulto mayor. Escribe la dirección en el mensaje adicional</p>
+                    <p class="service-duration">Duración: 60 minutos</p>
+                    <span class="price">$130.000</span>
+                </div>
+                <div class="service-card" data-id="26" data-para="mayores" data-price="90000" data-duration="60">
+                    <h3>Estimulación Cognitiva</h3>
+                    <p>Ejercicios de memoria, atención y lenguaje</p>
+                    <p class="service-duration">Duración: 60 minutos</p>
+                    <span class="price">$90.000</span>
+                </div>
+                <div class="service-card" data-id="27" data-para="adultos mayores" data-price="90000" data-duration="60">
+                    <h3>Apoyo a Cuidadores</h3>
+                    <p>Para quien cuida a un familiar y necesita manejar el cansancio y el estrés</p>
+                    <p class="service-duration">Duración: 60 minutos</p>
+                    <span class="price">$90.000</span>
+                </div>
+                <div class="service-card" data-id="28" data-para="empresas" data-price="300000" data-duration="60">
+                    <h3>Charla para Empresas y Colegios</h3>
+                    <p>Estrés, ansiedad o prevención del suicidio. Escribe la dirección en el mensaje adicional</p>
+                    <p class="service-duration">Duración: 60 minutos</p>
+                    <span class="price">$300.000</span>
+                </div>
+                <div class="service-card" data-id="29" data-para="empresas" data-price="580000" data-duration="120">
+                    <h3>Taller Práctico para Empresas y Colegios</h3>
+                    <p>Actividades en grupo sobre el tema que necesita tu equipo. Escribe la dirección en el mensaje adicional</p>
+                    <p class="service-duration">Duración: 120 minutos</p>
+                    <span class="price">$580.000</span>
+                </div>
+                <div class="service-card" data-id="30" data-para="empresas" data-price="150000" data-duration="30">
+                    <h3>Pausas Activas Mentales</h3>
+                    <p>Ejercicios cortos de respiración, relajación y atención. Escribe la dirección en el mensaje adicional</p>
+                    <p class="service-duration">Duración: 30 minutos</p>
+                    <span class="price">$150.000</span>
+                </div>
+                <div class="service-card" data-id="31" data-para="empresas" data-price="550000" data-duration="300">
+                    <h3>Jornada de Atención Individual</h3>
+                    <p>Atención a hasta 6 personas de tu empresa o colegio. Escribe la dirección en el mensaje adicional</p>
+                    <p class="service-duration">Duración: 5 horas</p>
+                    <span class="price">$550.000</span>
+                </div>
+                <div class="service-card" data-id="32" data-para="empresas" data-price="400000" data-duration="90">
+                    <h3>Escuela de Padres</h3>
+                    <p>Encuentro con las familias del colegio sobre crianza y convivencia. Escribe la dirección en el mensaje adicional</p>
+                    <p class="service-duration">Duración: 90 minutos</p>
+                    <span class="price">$400.000</span>
                 </div>
             </div>
             <div class="booking-form">

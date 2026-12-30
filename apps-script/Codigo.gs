@@ -635,8 +635,18 @@ function puedeCancelar(cita) {
   return ACTIVAS.indexOf(cita.estado) !== -1 && horasParaCita(cita) > 0;
 }
 
+// Servicios que se pagan completos pero incluyen varias sesiones: la penalización
+// se calcula sobre UNA sola sesión. El nombre debe ser igual al de Agendas.html.
+const SESIONES_INCLUIDAS = { 'Paquete de 4 Sesiones': 4, 'Orientación Vocacional': 3 };
+
 function penalizacionDe(cita) {
-  return Math.round((Number(cita.valor) || 0) * PENALIZACION_CANCELACION);
+  let base = Number(cita.valor) || 0;
+  serviciosDe(cita).forEach(s => {
+    const sesiones = SESIONES_INCLUIDAS[s.nombre] || 1;
+    const precio = Number(s.precio.replace(/\./g, '')) || 0;
+    base -= precio - precio / sesiones;   // se descuentan las sesiones que no se perdieron
+  });
+  return Math.max(0, Math.round(base * PENALIZACION_CANCELACION));
 }
 
 function verCita(d) {
@@ -1169,7 +1179,9 @@ const SISTEMA_IA = [
   '- "bajo": malestar leve o preguntas generales con algo de malestar.',
   '- "ninguno": preguntas informativas.',
   '',
-  'Servicios y precios (pesos colombianos): Terapia Individual 60 min $100.000; Terapia de Pareja 90 min $100.000; Terapia Familiar 90 min $120.000; Terapias Grupales 60 min $120.000; Evaluación Psicológica 120 min $150.000; Terapias Online 60 min $90.000; Psicoterapia 90 min $120.000; Terapia ABA 60 min $60.000; Primera Consulta de Orientación 45 min $80.000; Evaluación Infantil y del Desarrollo 60 a 90 min $150.000; Orientación a Padres y Pautas de Crianza 45 min $100.000; Atención en Consumo de Sustancias 45 min $100.000; Informe Psicológico 45 min $80.000 (el informe requiere una evaluación previa).',
+  'Servicios y precios (pesos colombianos): Terapia Individual 60 min $100.000; Terapia de Pareja 90 min $130.000; Terapia Familiar 90 min $120.000; Terapias Grupales 60 min $120.000; Evaluación Psicológica 120 min $150.000; Terapias Online 60 min $90.000; Psicoterapia 90 min $120.000; Terapia ABA 60 min $60.000; Primera Consulta de Orientación 45 min $80.000; Evaluación Infantil y del Desarrollo 60 a 90 min $150.000; Orientación a Padres y Pautas de Crianza 45 min $100.000; Atención en Consumo de Sustancias 45 min $100.000; Informe Psicológico 45 min $80.000 (el informe requiere una evaluación previa).',
+  'Niños: Habilidades Sociales y Emocionales en Grupo 60 min $50.000 por niño; Dificultades Escolares y Acoso Escolar 45 min $90.000; Terapia ABA en Casa o Colegio 60 min $90.000 + transporte. Adolescentes: Terapia para Adolescentes 60 min $100.000; Orientación Vocacional 3 sesiones de 60 min e informe $280.000; Prevención de Consumo y Autolesiones con la Familia 60 min $110.000. Adultos: Ansiedad y Ataques de Pánico 60 min $100.000; Depresión y Duelo 60 min $100.000; Seguimiento tras Hospitalización Psiquiátrica 60 min $110.000; Paquete de 4 Sesiones 4 sesiones de 60 min $360.000. Adulto mayor: Terapia para Adulto Mayor 60 min $100.000; Visita a Domicilio 60 min $130.000; Estimulación Cognitiva 60 min $90.000; Apoyo a Cuidadores 60 min $90.000.',
+  'Empresas y colegios (precios desde; los planes de evaluación se cotizan en la página Organizaciones): Charla para Empresas y Colegios 60 min $300.000; Taller Práctico para Empresas y Colegios 120 min $580.000; Pausas Activas Mentales 30 min $150.000; Jornada de Atención Individual 300 min $550.000; Escuela de Padres 90 min $400.000.',
   'Profesionales: José Rafael Gómez, psicólogo clínico (terapia individual, de pareja y familiar). Laura Torregrosa Sanjuanelo, psicóloga clínica (terapia infantil y juvenil, trastornos de ansiedad).',
   'Atención presencial y virtual por videollamada. Las citas se agendan en la página "Agendar Cita". No inventes horarios: la página muestra las horas libres.',
   'El consultorio también ofrece pruebas psicológicas de orientación en la sección "Pruebas" (PHQ-9, GAD-7, estrés, sueño, autoestima, entre otras).',
