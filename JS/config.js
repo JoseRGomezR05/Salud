@@ -44,7 +44,7 @@ const POLITICAS = [
     'El pago se realiza antes de la cita. Si a las 12 horas antes de la cita no se ha recibido el pago, la cita se da por cancelada.',
     'Puedes cancelar o cambiar tu cita sin costo hasta 12 horas antes.',
     'Si cancelas con menos de 12 horas de anticipación o el mismo día, se cobra una penalización del 50 % del valor de la atención.',
-    'Si no asistes a la cita sin avisar, no hay devolución del pago.'
+    'Si no asistes a la cita sin una causa justificada, se cobra el 50 % del valor de la atención y se te devuelve el 50 % restante.'
 ];
 const INDICACIONES = [
     'Llega 15 minutos antes de la hora de tu cita.',

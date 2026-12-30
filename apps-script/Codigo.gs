@@ -54,7 +54,7 @@ const POLITICAS = [
   'El pago se realiza antes de la cita. Si a las 12 horas antes de la cita no se ha recibido el pago, la cita se da por cancelada.',
   'Puedes cancelar o cambiar tu cita sin costo hasta 12 horas antes.',
   'Si cancelas con menos de 12 horas de anticipación o el mismo día, se cobra una penalización del 50 % del valor de la atención.',
-  'Si no asistes a la cita sin avisar, no hay devolución del pago.'
+  'Si no asistes a la cita sin una causa justificada, se cobra el 50 % del valor de la atención y se te devuelve el 50 % restante.'
 ];
 const MEDIOS_PAGO = [
   ['Bancolombia', 'Cuenta 487-000054-76 · Llave @joseg9688'],
@@ -1426,7 +1426,7 @@ function enlaceVideo(cita) {
 // El texto que lee la persona y el del PDF salen de aquí, para que
 // siempre sean iguales. Si cambias el texto, cambia VERSION_CONSENTIMIENTO.
 // ------------------------------------------------------------
-const VERSION_CONSENTIMIENTO = '2.0 (diciembre de 2026)';
+const VERSION_CONSENTIMIENTO = '2.1 (diciembre de 2026)';
 
 // Correo al que llegan los PDF firmados. Vacío = el Gmail dueño del script.
 const CORREO_CONSENTIMIENTOS = 'rafa-0512@hotmail.com';
