@@ -125,6 +125,13 @@ function instalar() {
   Logger.log('📧 Correos disponibles hoy: ' + MailApp.getRemainingDailyQuota());
 }
 
+// Prueba el asistente con IA desde el editor (ejecútala después de guardar la clave)
+function probarIA() {
+  const r = chatIA({ mensajes: [{ role: 'user', content: 'Hola, últimamente me cuesta dormir por el estrés del trabajo.' }],
+                     profesionales: ['José Rafael Gómez'], horas: ['6:00 PM'] });
+  Logger.log(r.ok ? '✅ El asistente contestó: ' + r.respuesta : '❌ ' + r.error);
+}
+
 // Envía un correo de prueba a tu propia cuenta (ejecútala desde el editor)
 function probarCorreo() {
   const yo = Session.getEffectiveUser().getEmail();
@@ -1301,14 +1308,24 @@ function consultarClaude(clave, mensajes) {
 // ---------- Gemini (Google, tiene plan gratuito) ----------
 // En el plan gratuito Google puede usar las conversaciones para mejorar sus
 // productos y personas pueden revisarlas. En el plan de pago no.
-const MODELO_GEMINI = 'gemini-3.8-flash';
+// Se prueban en orden: si uno está ocupado o llegó a su límite, sigue el siguiente.
+const MODELOS_GEMINI = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
 
 const FORMATO_JSON_GEMINI = '\n\nResponde SIEMPRE solo con un objeto JSON, sin texto antes ni después, con estos campos: ' +
   '"respuesta" (texto para la persona), "riesgo" ("ninguno", "bajo", "moderado" o "alto"), ' +
   '"derivar" (true o false) y "tema" (1 a 3 palabras).';
 
-function consultarGemini(clave, mensajes, sinEsquema) {
-  const config = { responseMimeType: 'application/json', maxOutputTokens: 4096 };
+function consultarGemini(clave, mensajes) {
+  let r;
+  for (const modelo of MODELOS_GEMINI) {
+    r = consultarModeloGemini(clave, mensajes, modelo);
+    if (!r.reintentar) break;
+  }
+  return r;
+}
+
+function consultarModeloGemini(clave, mensajes, modelo, sinEsquema) {
+  const config = { responseMimeType: 'application/json', maxOutputTokens: 4096, thinkingConfig: { thinkingLevel: 'low' } };
   if (!sinEsquema) config.responseJsonSchema = ESQUEMA_IA;
   const cuerpo = {
     systemInstruction: { parts: [{ text: SISTEMA_IA + FORMATO_JSON_GEMINI }] },
@@ -1317,7 +1334,7 @@ function consultarGemini(clave, mensajes, sinEsquema) {
   };
   let respuesta;
   try {
-    respuesta = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODELO_GEMINI + ':generateContent', {
+    respuesta = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent', {
       method: 'post',
       contentType: 'application/json',
       headers: { 'x-goog-api-key': clave },
@@ -1325,15 +1342,17 @@ function consultarGemini(clave, mensajes, sinEsquema) {
       muteHttpExceptions: true
     });
   } catch (err) {
-    return { error: 'No se pudo conectar con el asistente. Intenta de nuevo en un momento.' };
+    Logger.log('Gemini (' + modelo + ') no respondió: ' + err);
+    return { reintentar: true, error: 'No se pudo conectar con el asistente. Intenta de nuevo en un momento.' };
   }
   const codigo = respuesta.getResponseCode();
   const textoRespuesta = respuesta.getContentText();
   if (codigo !== 200) {
-    console.log('Error de la API de Gemini ' + codigo + ': ' + textoRespuesta.slice(0, 500));
+    Logger.log('Gemini (' + modelo + ') error ' + codigo + ': ' + textoRespuesta.slice(0, 500));
     // Si el modelo no acepta el esquema, se repite pidiendo solo JSON
-    if (codigo === 400 && !sinEsquema && /schema/i.test(textoRespuesta)) return consultarGemini(clave, mensajes, true);
-    return { error: mensajeErrorIA(codigo) };
+    if (codigo === 400 && !sinEsquema && /schema/i.test(textoRespuesta)) return consultarModeloGemini(clave, mensajes, modelo, true);
+    // 404: el modelo ya no existe; 429: límite; 5xx: ocupado
+    return { reintentar: codigo === 404 || codigo === 429 || codigo >= 500, error: mensajeErrorIA(codigo) };
   }
   const datos = JSON.parse(textoRespuesta || '{}');
   if (datos.promptFeedback && datos.promptFeedback.blockReason) return { rechazo: true };
@@ -1400,13 +1419,6 @@ function proximasHoras(d) {
 // Sala de videollamada de una cita virtual (Jitsi Meet, gratis)
 function enlaceVideo(cita) {
   return 'https://meet.jit.si/BienestarEmocional-' + cita.id + '-' + String(cita.token || '').slice(0, 6);
-}
-
-// Prueba la conexión con la IA desde el editor (ejecútala después de guardar la clave)
-function probarIA() {
-  const r = chatIA({ mensajes: [{ role: 'user', content: 'Hola, últimamente me cuesta dormir por el estrés del trabajo.' }],
-                     profesionales: ['José Rafael Gómez'], horas: ['6:00 PM'] });
-  Logger.log(JSON.stringify(r, null, 2));
 }
 
 // ------------------------------------------------------------

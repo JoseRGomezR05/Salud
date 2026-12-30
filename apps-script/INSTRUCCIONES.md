@@ -189,7 +189,7 @@ crisis y la lista de profesionales sí funcionan).
    `GEMINI_API_KEY` = tu clave.
 3. Ejecuta **`probarIA`**: en el registro debe aparecer una respuesta del asistente.
 
-El modelo se cambia en `MODELO_GEMINI` (por defecto `gemini-3.8-flash`). Los límites gratuitos de
+Los modelos se cambian en `MODELOS_GEMINI`: si uno está ocupado, el script prueba el siguiente. Los límites gratuitos de
 mensajes por minuto y por día se ven en <https://aistudio.google.com/rate-limit>.
 
 > ⚠️ **Privacidad en el plan gratuito de Gemini:** según los términos de Google, en el plan gratuito
